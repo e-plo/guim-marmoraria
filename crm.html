@@ -272,6 +272,26 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
   .itens td.num { text-align: start; }
   .itens td.num .campo { text-align: start; }
 }
+/* Guia (wizard) */
+.barra-guia { min-height: 2.25rem; padding: 0 0.75rem; font-weight: 400; }
+.barra-guia[aria-pressed="true"] { background: var(--realce); border-color: var(--tinta-suave); }
+.guia { position: fixed; right: 1.25rem; bottom: 1.25rem; width: min(24rem, calc(100vw - 2rem)); z-index: 30; display: grid; gap: 0.625rem; padding: 0.875rem 1rem 1rem; background: var(--superficie); color: var(--tinta); border: 1px solid var(--fio); border-radius: var(--raio); font-family: var(--fonte); }
+.guia[hidden] { display: none; }
+.guia-topo { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 1.75rem; }
+.guia-passo { font-size: var(--texto-pequeno); color: var(--tinta-suave); }
+.guia-fechar { width: 1.75rem; height: 1.75rem; margin-right: -0.375rem; }
+.guia h2 { font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.guia p { font-size: 0.9375rem; line-height: 1.5; color: var(--tinta-2); }
+.guia-acao { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.125rem; }
+.guia-acao:empty { display: none; }
+.guia-acao .btn { min-height: 2.125rem; padding: 0.3rem 0.75rem; font-weight: 400; }
+.guia-pe { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.625rem; border-top: 1px solid var(--fio-claro); }
+.guia-pe .btn { min-height: 2.125rem; }
+.guia-pe .espaco { flex: 1; }
+@media (max-width: 40rem) {
+  .guia { left: 0.75rem; right: 0.75rem; bottom: 0.75rem; width: auto; padding: 0.75rem 0.875rem 0.875rem; }
+  .barra-guia { padding: 0 0.625rem; }
+}
 </style>
 </head>
 <body>
@@ -323,6 +343,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         <button class="barra-botao abrir-menu" id="abrirMenu" type="button" aria-controls="lateral" aria-expanded="false" title="Menu"><span class="visualmente-oculto">Abrir menu</span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <h1 id="tituloSecao">Funil</h1>
         <select id="clientSelect" class="campo" hidden aria-label="Empresa"></select>
+        <button type="button" class="btn barra-guia" id="guiaBtn" aria-pressed="false" aria-controls="guia">Guia</button>
         <button class="barra-botao tema" id="temaBtn" type="button" title="Alternar modo claro e escuro"><span class="visualmente-oculto">Alternar modo claro e escuro</span><svg class="icone icone-lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg><svg class="icone icone-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
         <button class="barra-botao" id="signOutBtn" type="button" title="Sair"><span class="visualmente-oculto">Sair</span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 8V4.5H5v15h8.5V16M10 12h10m-3.5-3.5L20 12l-3.5 3.5"/></svg></button>
       </header>
@@ -847,6 +868,21 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     </div>
   </div>
 
+  <aside id="guia" class="guia" role="dialog" aria-modal="false" aria-labelledby="guiaTitulo" hidden>
+    <div class="guia-topo">
+      <span class="guia-passo" id="guiaPasso">Passo 1 de 6</span>
+      <button type="button" class="btn-icone guia-fechar" id="guiaFechar" aria-label="Fechar" title="Fechar"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+    </div>
+    <h2 id="guiaTitulo"></h2>
+    <p id="guiaTexto"></p>
+    <div class="guia-acao" id="guiaAcao"></div>
+    <div class="guia-pe">
+      <button type="button" class="btn btn-texto" id="guiaVoltar">Voltar</button>
+      <span class="espaco"></span>
+      <button type="button" class="btn btn-principal" id="guiaProximo">Próximo</button>
+    </div>
+  </aside>
+
   <div id="aviso" class="aviso" role="status" hidden></div>
 
   <script>
@@ -1092,6 +1128,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       renderSeletorEmpresa();
       await carregarTudo();
       mostrarSecao(secaoDaUrl());
+      if (guiaPedidoNaUrl()) abrirGuia();
     }
 
     function renderSeletorEmpresa() {
@@ -2503,6 +2540,85 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       const total = ["quotes", "leads", "customers", "companies", "interactions", "products", "payment_terms", "environments"].reduce((a, k) => a + Number(d[k] || 0), 0);
       aviso(total ? "Dados demo removidos." : "Não havia dados demo.");
     });
+
+    // ── Guia (wizard) ──
+    const GUIA = [
+      { secao: "funil", titulo: "Site → Funil", texto: "Quando o cliente pede orçamento no site da marmoraria, o pedido cai automaticamente na coluna Novo. O card já vem com nome, WhatsApp, bairro e projeto." },
+      { secao: "funil", titulo: "Funil de vendas", texto: "O serviço anda de Novo para Medição, depois Orçado e Fechado: é só arrastar o card de uma coluna para outra. No topo de cada coluna aparece o valor somado da etapa, e os cards avisam quando o retorno combinado atrasou." },
+      { secao: "contatos", titulo: "Pessoas, Empresas e Contatos", texto: "Pessoas são os clientes pessoa física, e Empresas são os arquitetos e construtoras que indicam ou contratam o serviço. Em Contatos fica o histórico de cada conversa: WhatsApp, ligações e visitas de medição." },
+      { secao: "catalogo", titulo: "Catálogo e Condições", texto: "Você cadastra uma única vez as pedras (m²), os acabamentos (ml) e os recortes (un), com o preço de cada item. As condições de pagamento também ficam salvas, e assim cada orçamento sai sem refazer conta." },
+      { secao: "cotacoes", titulo: "Cotações no WhatsApp", texto: "Cada cotação calcula o m² sozinha, multiplicando largura por profundidade, e aplica o desconto da condição de pagamento escolhida. No fim, ela gera o texto pronto para enviar ao cliente no WhatsApp." },
+      { secao: "configuracoes", aba: "demo", titulo: "Pronto para começar", texto: "Você pode testar à vontade com os dados demo. Quando for usar de verdade, o botão Limpar dados demo apaga tudo em 1 clique, sem mexer no seu catálogo real nem nas suas condições de pagamento." }
+    ];
+    let guiaPasso = 0;
+    const guiaAberto = () => !$("guia").hidden;
+    const guiaPedidoNaUrl = () => new URLSearchParams(location.search).get("guia") === "1";
+
+    function irParaSecao(secao) {
+      if (location.hash !== "#" + secao) history.replaceState(null, "", location.pathname + location.search + "#" + secao);
+      mostrarSecao(secao);
+    }
+
+    function renderGuia() {
+      const p = GUIA[guiaPasso];
+      $("guiaPasso").textContent = "Passo " + (guiaPasso + 1) + " de " + GUIA.length;
+      $("guiaTitulo").textContent = p.titulo;
+      $("guiaTexto").textContent = p.texto;
+      const acao = $("guiaAcao");
+      acao.innerHTML = "";
+      if (guiaPasso === 0) {
+        acao.innerHTML = '<a class="btn" href="./index.html" target="_blank" rel="noopener">Abrir site</a>' +
+          (state.leads.length === 0 ? '<button type="button" class="btn" id="guiaDemoBtn">Carregar dados demo</button>' : "");
+        const demo = $("guiaDemoBtn");
+        if (demo) demo.addEventListener("click", async () => {
+          demo.disabled = true;
+          const { error } = await sb.rpc("seed_demo_data", { p_client_id: state.client.id });
+          if (error) { demo.disabled = false; return falha("Erro ao carregar dados demo", error); }
+          await recarregarAposDemo();
+          aviso("Dados demo carregados.");
+          if (guiaAberto()) renderGuia();
+        });
+      } else if (guiaPasso === 4 && state.quotes.length) {
+        acao.innerHTML = '<button type="button" class="btn" id="guiaCotacaoBtn">Abrir cotação de exemplo</button>';
+        $("guiaCotacaoBtn").addEventListener("click", () => abrirCotacao(state.quotes[0].id));
+      }
+      $("guiaVoltar").hidden = guiaPasso === 0;
+      $("guiaProximo").textContent = guiaPasso === GUIA.length - 1 ? "Concluir" : "Próximo";
+    }
+
+    function mostrarPassoGuia(n) {
+      guiaPasso = Math.max(0, Math.min(GUIA.length - 1, n));
+      const p = GUIA[guiaPasso];
+      if (p.secao === "funil") state.funilView = "kanban";
+      if (p.secao === "cotacoes") fecharCotacao();
+      if (p.aba) state.abaConfig = p.aba;
+      irParaSecao(p.secao);
+      if (p.aba) mostrarAbaConfig(p.aba);
+      renderGuia();
+    }
+
+    function abrirGuia() {
+      if (!state.client) return;
+      $("guia").hidden = false;
+      $("guiaBtn").setAttribute("aria-pressed", "true");
+      mostrarPassoGuia(0);
+    }
+    function fecharGuia() {
+      $("guia").hidden = true;
+      $("guiaBtn").setAttribute("aria-pressed", "false");
+    }
+    $("guiaBtn").addEventListener("click", () => { if (guiaAberto()) fecharGuia(); else abrirGuia(); });
+    $("guiaFechar").addEventListener("click", fecharGuia);
+    $("guiaVoltar").addEventListener("click", () => mostrarPassoGuia(guiaPasso - 1));
+    $("guiaProximo").addEventListener("click", () => {
+      if (guiaPasso === GUIA.length - 1) fecharGuia(); else mostrarPassoGuia(guiaPasso + 1);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !guiaAberto()) return;
+      const sobreposto = ["dialogoFundo", "leadFundo", "ctFundo", "empFundo", "cliFundo", "prodFundo", "condFundo", "ambFundo"].some((id) => !$(id).hidden)
+        || document.documentElement.hasAttribute("data-lateral-aberta");
+      if (!sobreposto) fecharGuia();
+    }, true);
 
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
