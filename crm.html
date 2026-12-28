@@ -2038,7 +2038,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
           '<td data-rotulo="Pessoa" class="nome"><span class="celula">' + esc(pessoa ? pessoa.name : "—") + demoTag(pessoa) + "</span></td>" +
           '<td data-rotulo="Empresa"><span class="celula">' + esc(empresa ? empresa.name : "—") + demoTag(empresa) + "</span></td>" +
           '<td data-rotulo="Negócio">' + esc(l ? l.nome + (l.projeto ? " · " + l.projeto : "") : "—") + "</td>" +
-          '<td data-rotulo="Resumo"><span class="celula">' + esc(i.summary) + demoTag(i) + "</span></td></tr>";
+          '<td data-rotulo="Resumo"><span class="celula">' + esc(i.summary) + "</span></td></tr>";
       }).join("");
       ligarLinhas(tb, (id) => abrirContato(id));
     }
