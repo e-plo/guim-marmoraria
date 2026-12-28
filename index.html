@@ -600,6 +600,25 @@
       ];
       if (obs) lines.push("Detalhes: " + obs);
 
+      try {
+        const key = "guim_crm_leads_v1";
+        const saved = JSON.parse(localStorage.getItem(key) || "[]");
+        saved.unshift({
+          id: "L" + Date.now(),
+          nome: nome,
+          whatsapp: "",
+          bairro: bairro,
+          projeto: projeto,
+          material: material,
+          obs: obs,
+          valor: 0,
+          status: "novo",
+          origem: "Site",
+          criadoEm: new Date().toLocaleDateString("pt-BR")
+        });
+        localStorage.setItem(key, JSON.stringify(saved));
+      } catch (err) {}
+
       window.open("https://wa.me/5534988434598?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
     });
   </script>
