@@ -530,9 +530,14 @@
               <input id="nome" type="text" placeholder="Seu nome" required />
             </div>
             <div class="f-group">
-              <label for="bairro">Bairro em Uberlândia</label>
-              <input id="bairro" type="text" placeholder="Ex: Santa Mônica" required />
+              <label for="whatsapp">WhatsApp (opcional)</label>
+              <input id="whatsapp" type="tel" placeholder="(34) 99999-9999" />
             </div>
+          </div>
+
+          <div class="f-group">
+            <label for="bairro">Bairro em Uberlândia</label>
+            <input id="bairro" type="text" placeholder="Ex: Santa Mônica" required />
           </div>
 
           <div class="form-row">
@@ -583,13 +588,35 @@
   </footer>
 
   <script>
+    const SUPABASE_RPC_URL = "https://hcgozkqjmvqpqvlkxbnl.supabase.co/rest/v1/rpc/submit_public_lead";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qosKG4KxBwEEpwYbA8VDvQ_WSPdwe7A";
+
     document.getElementById("quoteForm").addEventListener("submit", function (e) {
       e.preventDefault();
       const nome = document.getElementById("nome").value.trim();
+      const whatsapp = document.getElementById("whatsapp").value.trim();
       const bairro = document.getElementById("bairro").value.trim();
       const projeto = document.getElementById("projeto").value;
       const material = document.getElementById("material").value;
       const obs = document.getElementById("obs").value.trim();
+
+      fetch(SUPABASE_RPC_URL, {
+        method: "POST",
+        keepalive: true,
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({
+          p_client_slug: "guim-marmoraria",
+          p_nome: nome,
+          p_whatsapp: whatsapp || null,
+          p_bairro: bairro || null,
+          p_projeto: projeto,
+          p_material: material || null,
+          p_obs: obs || null
+        })
+      }).catch(function () {});
 
       const lines = [
         "Olá! Vim pelo site da GUIM Marmoraria e gostaria de um orçamento:",
@@ -598,6 +625,7 @@
         "Projeto: " + projeto,
         "Material: " + material
       ];
+      if (whatsapp) lines.splice(2, 0, "WhatsApp: " + whatsapp);
       if (obs) lines.push("Detalhes: " + obs);
 
       window.open("https://wa.me/5534988434598?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
