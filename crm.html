@@ -137,9 +137,13 @@ textarea.campo { min-height: 4.5rem; resize: vertical; }
 .segmentado button + button { border-left: 1px solid var(--fio); }
 .segmentado button[aria-selected="true"] { background: var(--tinta); color: var(--papel); font-weight: 600; }
 
-.form-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; }
+.form-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; align-items: start; }
 .form-grade .largo { grid-column: 1 / -1; }
-.grupo { display: grid; gap: 0.3rem; min-width: 0; }
+.grupo { display: grid; gap: 0.3rem; min-width: 0; align-content: start; align-items: start; }
+.grupo > .campo, .grupo > input.campo, .grupo > select.campo { height: 2.375rem; min-height: 2.375rem; align-self: start; }
+.grupo > textarea.campo { height: auto; min-height: 4.5rem; }
+input[type="date"].campo { height: 2.375rem; }
+input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
 .grupo label { font-size: var(--texto-pequeno); font-weight: 600; color: var(--tinta-2); }
 @media (max-width: 40rem) { .form-grade { grid-template-columns: minmax(0, 1fr); } }
 
@@ -161,10 +165,12 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
   .tabela, .tabela tbody { display: block; }
   .tabela thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
   .tabela tbody tr { display: block; border: 1px solid var(--fio-claro); border-radius: var(--raio); margin-block: 0.625rem; }
-  .tabela tbody td { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0.75rem; }
+  .tabela tbody td { display: grid; grid-template-columns: minmax(6.5rem, 2fr) minmax(0, 3fr); gap: 0.75rem; align-items: center; }
   .tabela td::before { content: attr(data-rotulo); text-align: start; font-weight: 600; color: var(--tinta-suave); }
+  .tabela tbody td > .celula { grid-column: 2; justify-self: start; min-width: 0; }
   .tabela td.num { text-align: start; }
   .tabela td.acoes { text-align: start; }
+  .tabela td.acoes .btn-icone { justify-self: start; }
   .tabela td:last-child { border: 0; }
   .tabela .vazio { display: block; border: 0; }
   .tabela .vazio::before { content: none; }
@@ -194,7 +200,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
 .gaveta { width: min(34rem, 100%); height: 100%; overflow: auto; background: var(--superficie); border-left: 1px solid var(--fio-claro); display: flex; flex-direction: column; }
 .gaveta-topo { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 0.5rem; min-height: var(--barra-altura); padding: 0 1rem 0 1.25rem; background: var(--superficie); border-bottom: 1px solid var(--fio-claro); }
 .gaveta-topo h2 { font-size: 1.0625rem; font-weight: 600; margin-right: auto; overflow-wrap: anywhere; }
-.gaveta-corpo { display: grid; gap: 1.25rem; padding: 1.25rem; }
+.gaveta-corpo { display: grid; gap: 1.25rem; padding: 1.25rem 1.25rem 1.5rem; }
 .gaveta-pe { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 1.25rem; background: var(--superficie); border-top: 1px solid var(--fio-claro); margin-top: auto; }
 .gaveta-pe .espaco { flex: 1; }
 .bloco { display: grid; gap: 0.625rem; padding-top: 1rem; border-top: 1px solid var(--fio-claro); }
@@ -214,7 +220,8 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
 .itens :is(th, td) { padding: 0.375rem 0.375rem; border-bottom: 1px solid var(--fio-claro); text-align: start; vertical-align: middle; }
 .itens th { font-size: var(--texto-pequeno); font-weight: 600; color: var(--tinta-suave); white-space: nowrap; }
 .itens td.num, .itens th.num { text-align: end; }
-.itens .campo { min-height: 2.125rem; padding: 0.3rem 0.5rem; }
+.itens .campo { height: 2.125rem; min-height: 2.125rem; padding: 0.3rem 0.5rem; }
+.itens td { vertical-align: middle; }
 .itens .n { width: 5.5rem; text-align: end; }
 .itens .desc { min-width: 12rem; }
 .itens .prod { min-width: 10rem; max-width: 14rem; }
@@ -242,6 +249,26 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
 .demo-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 .aviso { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 60; padding: 0.5rem 0.875rem; border: 1px solid var(--fio); border-radius: var(--raio); background: var(--superficie); color: var(--tinta); font-size: 0.875rem; max-width: calc(100vw - 2rem); }
+
+.dialogo-fundo { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 1.25rem; background: rgb(0 0 0 / 0.35); }
+.dialogo { width: min(26rem, 100%); background: var(--superficie); color: var(--tinta); border: 1px solid var(--fio-claro); border-radius: var(--raio); padding: 1.25rem; display: grid; gap: 1rem; }
+.dialogo p { font-size: 0.9375rem; }
+.dialogo-acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; }
+
+@media (max-width: 40rem) {
+  .itens-wrap { overflow-x: visible; }
+  .itens, .itens tbody { display: block; width: 100%; }
+  .itens thead { display: none; }
+  .itens tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 0.625rem; padding: 0.75rem; margin-bottom: 0.625rem; border: 1px solid var(--fio-claro); border-radius: var(--raio); }
+  .itens tbody td { display: grid; gap: 0.2rem; padding: 0; border: 0; min-width: 0; text-align: start; }
+  .itens tbody td::before { content: attr(data-rotulo); font-size: var(--texto-pequeno); font-weight: 600; color: var(--tinta-suave); }
+  .itens tbody td[data-rotulo=""]::before { content: none; }
+  .itens tbody td[data-rotulo="Descrição"], .itens tbody td[data-rotulo="Catálogo"], .itens tbody td[data-rotulo="Ambiente"] { grid-column: 1 / -1; }
+  .itens tbody td.acoes { grid-column: 1 / -1; justify-items: end; }
+  .itens .campo, .itens .n, .itens .desc, .itens .prod, .itens .amb { width: 100%; min-width: 0; max-width: none; }
+  .itens td.num { text-align: start; }
+  .itens td.num .campo { text-align: start; }
+}
 </style>
 </head>
 <body>
@@ -677,6 +704,17 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     </aside>
   </div>
 
+
+  <div id="dialogoFundo" class="dialogo-fundo" hidden>
+    <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dialogoTexto">
+      <p id="dialogoTexto"></p>
+      <div class="dialogo-acoes">
+        <button type="button" class="btn" id="dialogoCancelar">Cancelar</button>
+        <button type="button" class="btn btn-perigo" id="dialogoConfirmar">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="aviso" class="aviso" role="status" hidden></div>
 
   <script>
@@ -715,7 +753,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       secao: "funil",
       abaConfig: "empresa",
       paymentTermId: null,
-      environmentId: null, 
+      environmentId: null,
       funilView: "kanban",
       leadId: null,
       customerId: null,
@@ -782,6 +820,37 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       if (lead.status === "orcado") return msgEtapa(lead, "orcamento");
       if (lead.status === "fechado") return msgEtapa(lead, "instalacao");
       return msgEtapa(lead, "medicao");
+    }
+
+
+    function confirmar(msg, rotulo) {
+      return new Promise((resolve) => {
+        const fundo = $("dialogoFundo");
+        $("dialogoTexto").textContent = msg;
+        $("dialogoConfirmar").textContent = rotulo || "Confirmar";
+        fundo.hidden = false;
+        const ok = $("dialogoConfirmar");
+        const cancel = $("dialogoCancelar");
+        const fim = (valor) => {
+          fundo.hidden = true;
+          ok.removeEventListener("click", onOk);
+          cancel.removeEventListener("click", onCancel);
+          fundo.removeEventListener("click", onFundo);
+          document.removeEventListener("keydown", onKey, true);
+          resolve(valor);
+        };
+        const onOk = () => fim(true);
+        const onCancel = () => fim(false);
+        const onFundo = (e) => { if (e.target === fundo) fim(false); };
+        const onKey = (e) => {
+          if (e.key === "Escape") { e.stopPropagation(); fim(false); }
+        };
+        ok.addEventListener("click", onOk);
+        cancel.addEventListener("click", onCancel);
+        fundo.addEventListener("click", onFundo);
+        document.addEventListener("keydown", onKey, true);
+        cancel.focus();
+      });
     }
 
     let avisoTimer = null;
@@ -954,6 +1023,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       $("tituloSecao").textContent = SECOES[secao];
       document.title = SECOES[secao] + " · CRM";
       if (movel()) fecharMenuMovel();
+      window.scrollTo(0, 0);
       renderSecao();
     }
     function renderSecao() {
@@ -1065,13 +1135,13 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         return;
       }
       tb.innerHTML = lista.map((l) => '<tr data-id="' + esc(l.id) + '" tabindex="0">' +
-        '<td data-rotulo="Nome" class="nome">' + esc(l.nome) + demoTag(l) + "</td>" +
+        '<td data-rotulo="Nome" class="nome"><span class="celula">' + esc(l.nome) + demoTag(l) + "</span></td>" +
         '<td data-rotulo="Projeto">' + esc(l.projeto || "—") + "</td>" +
         '<td data-rotulo="Bairro">' + esc(l.bairro || "—") + "</td>" +
         '<td data-rotulo="Etapa">' + esc(etapaLabel(l.status)) + "</td>" +
         '<td data-rotulo="Retorno"' + (atrasado(l) ? ' class="atrasado"' : "") + ">" + dataBR(l.next_step_date) + (atrasado(l) ? " · Atrasado" : "") + "</td>" +
         '<td data-rotulo="Valor" class="num">' + (Number(l.valor) > 0 ? brl(l.valor) : "—") + "</td>" +
-        '<td data-rotulo="WhatsApp" class="acoes">' + waLink(l.whatsapp, msgEtapa(l)) + "</td>" +
+        '<td data-rotulo="WhatsApp" class="acoes"><span class="celula">' + waLink(l.whatsapp, msgEtapa(l)) + "</span></td>" +
         "</tr>").join("");
       ligarLinhas(tb, abrirLead);
     }
@@ -1179,7 +1249,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       aviso("Lead salvo.");
     });
     $("leadExcluir").addEventListener("click", async () => {
-      if (!state.leadId || !confirm("Excluir este lead?")) return;
+      if (!state.leadId || !await confirmar("Excluir este lead?")) return;
       const { error } = await sb.from("leads").delete().eq("id", state.leadId);
       if (error) return falha("Erro ao excluir lead", error);
       fecharLead();
@@ -1216,7 +1286,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       tb.innerHTML = lista.map((c) => '<tr data-id="' + esc(c.id) + '" tabindex="0">' +
         '<td data-rotulo="Nº">' + c.quote_number + "</td>" +
         '<td data-rotulo="Cliente" class="nome">' + esc(nomeDaCotacao(c)) + "</td>" +
-        '<td data-rotulo="Título">' + esc(c.title) + demoTag(c) + "</td>" +
+        '<td data-rotulo="Título"><span class="celula">' + esc(c.title) + demoTag(c) + "</span></td>" +
         '<td data-rotulo="Status">' + esc(STATUS_COT[c.status] || c.status) + "</td>" +
         '<td data-rotulo="Validade">' + dataBR(c.valid_until) + "</td>" +
         '<td data-rotulo="Total" class="num">' + brl(c.total) + "</td></tr>").join("");
@@ -1296,9 +1366,9 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       $("qPrazo").value = q.lead_time_days ?? "";
       preencherCondicoes(q);
       $("qObs").value = q.notes || "";
-      $("qDesconto").value = Number(q.discount) > 0 ? Number(q.discount) : "";
+      $("qDesconto").value = Number(q.discount) > 0 ? Number(q.discount).toFixed(2) : "";
       $("excluirCotacao").hidden = !q.id;
-      $("tituloSecao").textContent = q.id ? "Cotação nº " + q.quote_number : "Nova cotação";
+      if (state.secao === "cotacoes") $("tituloSecao").textContent = q.id ? "Cotação nº " + q.quote_number : "Nova cotação";
       renderItens();
     }
 
@@ -1333,7 +1403,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         state.quote.payment_terms = t.name;
         const sub = round2(state.quote.itens.reduce((a, it) => a + subtotalItem(it), 0));
         const desc = round2(sub * Number(t.discount_pct || 0) / 100);
-        $("qDesconto").value = desc > 0 ? desc : "";
+        $("qDesconto").value = desc > 0 ? Number(desc).toFixed(2) : "";
       } else if ($("qPagamento").options[0].textContent === "—") {
         state.quote.payment_terms = null;
       }
@@ -1363,22 +1433,22 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         const itens = state.quote.itens.filter((it) => it.item_type === tipo);
         tb.innerHTML = itens.map((it) => {
           const k = esc(it.key);
-          const desc = '<td><input class="campo desc" data-k="' + k + '" data-f="description" value="' + esc(it.description) + '" aria-label="Descrição" /></td>';
-          const prod = '<td><select class="campo prod" data-k="' + k + '" data-f="product_id" aria-label="Item do catálogo">' + opcoesProduto(tipo, it.product_id) + "</select></td>";
-          const preco = '<td class="num"><input class="campo n" type="number" min="0" step="0.01" data-k="' + k + '" data-f="unit_price" value="' + esc(it.unit_price ?? 0) + '" aria-label="Preço unitário" /></td>';
-          const qtd = '<td class="num"><input class="campo n" type="number" min="0" step="0.001" data-k="' + k + '" data-f="quantity" value="' + esc(it.quantity ?? "") + '" aria-label="Quantidade" /></td>';
-          const sub = '<td class="num" data-sub="' + k + '">' + brl(subtotalItem(it)) + "</td>";
-          const del = '<td><button type="button" class="btn-icone" data-del="' + k + '" aria-label="Remover item" title="Remover item"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></td>';
+          const desc = '<td data-rotulo="Descrição"><input class="campo desc" data-k="' + k + '" data-f="description" value="' + esc(it.description) + '" aria-label="Descrição" /></td>';
+          const prod = '<td data-rotulo="Catálogo"><select class="campo prod" data-k="' + k + '" data-f="product_id" aria-label="Item do catálogo">' + opcoesProduto(tipo, it.product_id) + "</select></td>";
+          const preco = '<td class="num" data-rotulo="Preço"><input class="campo n" type="number" min="0" step="0.01" data-k="' + k + '" data-f="unit_price" value="' + esc(it.unit_price ?? 0) + '" aria-label="Preço unitário" /></td>';
+          const qtd = '<td class="num" data-rotulo="' + (tipo === "peca" ? "m²" : "Qtd.") + '"><input class="campo n" type="number" min="0" step="0.001" data-k="' + k + '" data-f="quantity" value="' + esc(it.quantity ?? "") + '" aria-label="Quantidade" /></td>';
+          const sub = '<td class="num" data-rotulo="Subtotal" data-sub="' + k + '">' + brl(subtotalItem(it)) + "</td>";
+          const del = '<td class="acoes" data-rotulo=""><button type="button" class="btn-icone" data-del="' + k + '" aria-label="Remover item" title="Remover item"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></td>';
           if (tipo === "peca") {
-            const amb = '<td><select class="campo amb" data-k="' + k + '" data-f="environment_id" aria-label="Ambiente">' + opcoesAmbiente(it.environment_id) + "</select></td>";
+            const amb = '<td data-rotulo="Ambiente"><select class="campo amb" data-k="' + k + '" data-f="environment_id" aria-label="Ambiente">' + opcoesAmbiente(it.environment_id) + "</select></td>";
             return "<tr>" + desc + amb + prod +
-              '<td class="num"><input class="campo n" type="number" min="0" step="0.1" data-k="' + k + '" data-f="width_cm" value="' + esc(it.width_cm) + '" aria-label="Largura em cm" /></td>' +
-              '<td class="num"><input class="campo n" type="number" min="0" step="0.1" data-k="' + k + '" data-f="depth_cm" value="' + esc(it.depth_cm) + '" aria-label="Profundidade em cm" /></td>' +
+              '<td class="num" data-rotulo="Larg. cm"><input class="campo n" type="number" min="0" step="0.1" data-k="' + k + '" data-f="width_cm" value="' + esc(it.width_cm) + '" aria-label="Largura em cm" /></td>' +
+              '<td class="num" data-rotulo="Prof. cm"><input class="campo n" type="number" min="0" step="0.1" data-k="' + k + '" data-f="depth_cm" value="' + esc(it.depth_cm) + '" aria-label="Profundidade em cm" /></td>' +
               qtd + preco + sub + del + "</tr>";
           }
           if (tipo === "servico") {
             return "<tr>" + desc + prod +
-              '<td><select class="campo" data-k="' + k + '" data-f="unit" aria-label="Unidade">' + Object.keys(UNIDADES).map((u) => '<option value="' + u + '"' + (u === it.unit ? " selected" : "") + ">" + UNIDADES[u] + "</option>").join("") + "</select></td>" +
+              '<td data-rotulo="Un."><select class="campo" data-k="' + k + '" data-f="unit" aria-label="Unidade">' + Object.keys(UNIDADES).map((u) => '<option value="' + u + '"' + (u === it.unit ? " selected" : "") + ">" + UNIDADES[u] + "</option>").join("") + "</select></td>" +
               qtd + preco + sub + del + "</tr>";
           }
           return "<tr>" + desc + prod + qtd + preco + sub + del + "</tr>";
@@ -1608,7 +1678,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       if (q.lead_id) await atualizarValorLead(false);
       await Promise.all([carregarCotacoes(), carregarLeads()]);
       $("excluirCotacao").hidden = false;
-      $("tituloSecao").textContent = "Cotação nº " + q.quote_number;
+      if (state.secao === "cotacoes") $("tituloSecao").textContent = "Cotação nº " + q.quote_number;
       if (!silencioso) aviso("Cotação salva.");
       atualizarEnvio();
       return true;
@@ -1632,7 +1702,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       renderFunil();
     });
     $("excluirCotacao").addEventListener("click", async () => {
-      if (!state.quote || !state.quote.id || !confirm("Excluir esta cotação?")) return;
+      if (!state.quote || !state.quote.id || !await confirmar("Excluir esta cotação?")) return;
       const { error } = await sb.from("quotes").delete().eq("id", state.quote.id);
       if (error) return falha("Erro ao excluir cotação", error);
       fecharCotacao();
@@ -1651,12 +1721,12 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         const nl = state.leads.filter((l) => l.customer_id === c.id).length;
         const nq = state.quotes.filter((x) => x.customer_id === c.id).length;
         return '<tr data-id="' + esc(c.id) + '" tabindex="0">' +
-          '<td data-rotulo="Nome" class="nome">' + esc(c.name) + demoTag(c) + "</td>" +
+          '<td data-rotulo="Nome" class="nome"><span class="celula">' + esc(c.name) + demoTag(c) + "</span></td>" +
           '<td data-rotulo="WhatsApp">' + esc(c.whatsapp || "—") + "</td>" +
           '<td data-rotulo="Bairro">' + esc(c.neighborhood || "—") + "</td>" +
           '<td data-rotulo="Leads" class="num">' + nl + "</td>" +
           '<td data-rotulo="Cotações" class="num">' + nq + "</td>" +
-          '<td data-rotulo="WhatsApp" class="acoes">' + waLink(c.whatsapp, "Olá, " + primeiroNome(c.name) + "!") + "</td></tr>";
+          '<td data-rotulo="WhatsApp" class="acoes"><span class="celula">' + waLink(c.whatsapp, "Olá, " + primeiroNome(c.name) + "!") + "</span></td></tr>";
       }).join("");
       ligarLinhas(tb, abrirCliente);
     }
@@ -1712,7 +1782,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       aviso("Cliente salvo.");
     });
     $("cliExcluir").addEventListener("click", async () => {
-      if (!state.customerId || !confirm("Excluir este cliente?")) return;
+      if (!state.customerId || !await confirmar("Excluir este cliente?")) return;
       const { error } = await sb.from("customers").delete().eq("id", state.customerId);
       if (error) return falha("Erro ao excluir cliente", error);
       fecharCliente();
@@ -1731,7 +1801,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       const tb = $("prodTabela");
       if (!lista.length) { tb.innerHTML = '<tr><td class="vazio" colspan="5">Nenhum item.</td></tr>'; return; }
       tb.innerHTML = lista.map((p) => '<tr data-id="' + esc(p.id) + '" tabindex="0"' + (p.active ? "" : ' class="inativo"') + ">" +
-        '<td data-rotulo="Item" class="nome">' + esc(p.name) + demoTag(p) + "</td>" +
+        '<td data-rotulo="Item" class="nome"><span class="celula">' + esc(p.name) + demoTag(p) + "</span></td>" +
         '<td data-rotulo="Categoria">' + esc(CATEGORIAS[p.category] || p.category) + "</td>" +
         '<td data-rotulo="Unidade">' + esc(UNIDADES[p.unit] || p.unit) + "</td>" +
         '<td data-rotulo="Preço" class="num">' + brl(p.unit_price) + "</td>" +
@@ -1779,7 +1849,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       aviso("Item salvo.");
     });
     $("prodExcluir").addEventListener("click", async () => {
-      if (!state.productId || !confirm("Excluir este item?")) return;
+      if (!state.productId || !await confirmar("Excluir este item?")) return;
       const { error } = await sb.from("products").delete().eq("id", state.productId);
       if (error) return falha("Erro ao excluir item", error);
       fecharProduto();
@@ -1844,7 +1914,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       const tb = $("condTabela");
       if (!state.paymentTerms.length) { tb.innerHTML = '<tr><td class="vazio" colspan="5">Nenhuma condição de pagamento.</td></tr>'; return; }
       tb.innerHTML = state.paymentTerms.map((t) => '<tr data-id="' + esc(t.id) + '" tabindex="0"' + (t.active ? "" : ' class="inativo"') + ">" +
-        '<td data-rotulo="Condição" class="nome">' + esc(t.name) + demoTag(t) + (state.client.payment_term_id === t.id ? '<span class="demo">Padrão</span>' : "") + "</td>" +
+        '<td data-rotulo="Condição" class="nome"><span class="celula">' + esc(t.name) + demoTag(t) + (state.client.payment_term_id === t.id ? '<span class="demo">Padrão</span>' : "") + "</span></td>" +
         '<td data-rotulo="Sinal" class="num">' + pct(t.deposit_pct) + "</td>" +
         '<td data-rotulo="Parcelas do saldo" class="num">' + Number(t.installments) + "</td>" +
         '<td data-rotulo="Desconto" class="num">' + (Number(t.discount_pct) > 0 ? pct(t.discount_pct) : "—") + "</td>" +
@@ -1888,7 +1958,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       aviso("Condição salva.");
     });
     $("condExcluir").addEventListener("click", async () => {
-      if (!state.paymentTermId || !confirm("Excluir esta condição de pagamento?")) return;
+      if (!state.paymentTermId || !await confirmar("Excluir esta condição de pagamento?")) return;
       const id = state.paymentTermId;
       const { error } = await sb.from("payment_terms").delete().eq("id", id);
       if (error) return falha("Erro ao excluir condição", error);
@@ -1903,7 +1973,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       const tb = $("ambTabela");
       if (!state.environments.length) { tb.innerHTML = '<tr><td class="vazio" colspan="2">Nenhum ambiente.</td></tr>'; return; }
       tb.innerHTML = state.environments.map((a) => '<tr data-id="' + esc(a.id) + '" tabindex="0"' + (a.active ? "" : ' class="inativo"') + ">" +
-        '<td data-rotulo="Ambiente" class="nome">' + esc(a.name) + demoTag(a) + "</td>" +
+        '<td data-rotulo="Ambiente" class="nome"><span class="celula">' + esc(a.name) + demoTag(a) + "</span></td>" +
         '<td data-rotulo="Situação">' + (a.active ? "Ativo" : "Inativo") + "</td></tr>").join("");
       ligarLinhas(tb, abrirAmbiente);
     }
@@ -1935,7 +2005,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       aviso("Ambiente salvo.");
     });
     $("ambExcluir").addEventListener("click", async () => {
-      if (!state.environmentId || !confirm("Excluir este ambiente?")) return;
+      if (!state.environmentId || !await confirmar("Excluir este ambiente?")) return;
       const { error } = await sb.from("environments").delete().eq("id", state.environmentId);
       if (error) return falha("Erro ao excluir ambiente", error);
       fecharAmbiente();
@@ -1976,7 +2046,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       aviso("Dados demo carregados: " + (d.customers || 0) + " clientes, " + (d.leads || 0) + " leads, " + (d.quotes || 0) + " cotações.");
     });
     $("limparDemoBtn").addEventListener("click", async () => {
-      if (!confirm("Limpar todos os dados demo? Os cadastros reais não serão alterados.")) return;
+      if (!await confirmar("Limpar todos os dados demo? Os cadastros reais não serão alterados.")) return;
       const btn = $("limparDemoBtn");
       btn.disabled = true;
       const { data, error } = await sb.rpc("clear_demo_data", { p_client_id: state.client.id });
