@@ -180,26 +180,6 @@
       background: var(--charcoal);
       color: var(--stone);
     }
-    .commission-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .commission-box input {
-      width: 58px;
-      border: 1px solid var(--hairline);
-      background: var(--card);
-      padding: 5px 7px;
-      text-align: right;
-      font-weight: 500;
-      color: var(--charcoal);
-    }
-    .commission-box input:focus {
-      outline: none;
-      border-color: var(--bronze);
-    }
 
     /* Summary strip */
     .summary-bar {
@@ -640,10 +620,6 @@
         </div>
       </div>
       <div class="topbar-right">
-        <label class="commission-box" for="commissionInput">
-          Comissão
-          <input id="commissionInput" type="number" min="0" max="100" step="0.5" />%
-        </label>
         <button type="button" id="newLeadBtn" class="btn btn-primary">+ Novo</button>
         <button type="button" id="signOutBtn" class="btn">Sair</button>
       </div>
@@ -948,7 +924,6 @@
         brand.hidden = false;
         brand.textContent = state.activeClient.name;
       }
-      $("commissionInput").value = Number(state.activeClient.commission_pct || 0);
     }
 
     async function loadLeads() {
@@ -981,17 +956,14 @@
     }
 
     function renderSummary() {
-      const pct = Number(state.activeClient?.commission_pct || 0);
       const closed = state.leads.filter((l) => l.status === "fechado");
       const open = state.leads.filter((l) => OPEN_STAGES.has(l.status));
       const overdue = state.leads.filter(isOverdue);
       const closedSum = closed.reduce((acc, l) => acc + Number(l.valor || 0), 0);
       const openSum = open.reduce((acc, l) => acc + Number(l.valor || 0), 0);
-      const comm = closedSum * (pct / 100);
 
       let html =
         '<div class="summary-item">Fechados<strong>' + brl(closedSum) + '</strong> (' + closed.length + ")</div>" +
-        '<div class="summary-item bronze">Comissão (' + pct + '%)<strong>' + brl(comm) + "</strong></div>" +
         '<div class="summary-item">Em aberto<strong>' + brl(openSum) + "</strong> (" + open.length + ")</div>";
       if (overdue.length > 0) {
         html += '<div class="summary-item danger">Retorno atrasado<strong>' + overdue.length + "</strong></div>";
@@ -1132,14 +1104,11 @@
           });
         });
       }
-
-      const pct = Number(state.activeClient?.commission_pct || 0);
       const closedFiltered = filtered.filter((l) => l.status === "fechado");
       const closedVal = closedFiltered.reduce((acc, l) => acc + Number(l.valor || 0), 0);
-      const commVal = closedVal * (pct / 100);
       $("tableFooter").innerHTML =
         "<span>" + filtered.length + " registros exibidos</span>" +
-        "<span>Fechado no filtro: <strong>" + brl(closedVal) + "</strong> · Comissão (" + pct + "%): <strong>" + brl(commVal) + "</strong></span>";
+        "<span>Fechado no filtro: <strong>" + brl(closedVal) + "</strong></span>";
     }
 
     // Drawer
@@ -1320,7 +1289,6 @@
 
     $("clientSelect").addEventListener("change", async (e) => {
       state.activeClient = state.clients.find((c) => c.id === e.target.value) || state.clients[0];
-      $("commissionInput").value = Number(state.activeClient.commission_pct || 0);
       await loadLeads();
     });
 
@@ -1339,22 +1307,6 @@
       $("tabKanban").classList.remove("active");
       $("tabKanban").setAttribute("aria-selected", "false");
       render();
-    });
-
-    $("commissionInput").addEventListener("change", async (e) => {
-      if (!state.activeClient) return;
-      const pct = Math.max(0, Math.min(100, Number(e.target.value || 0)));
-      state.activeClient.commission_pct = pct;
-      render();
-      const { error } = await sb
-        .from("clients")
-        .update({ commission_pct: pct })
-        .eq("id", state.activeClient.id);
-      if (error) {
-        showToast("Erro ao salvar comissão: " + error.message);
-      } else {
-        showToast("Comissão atualizada.");
-      }
     });
 
     $("newLeadBtn").addEventListener("click", () => openDrawer(null));
