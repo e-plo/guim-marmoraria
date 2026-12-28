@@ -2033,8 +2033,8 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         const empresa = empresaPorId(i.company_id);
         return '<tr data-id="' + esc(i.id) + '" tabindex="0">' +
           '<td data-rotulo="Data/hora">' + esc(dataHoraBR(i.occurred_at)) + "</td>" +
-          '<td data-rotulo="Canal">' + esc(CANAIS[i.channel] || i.channel) + "</td>" +
-          '<td data-rotulo="Direção">' + esc(DIRECOES[i.direction] || i.direction) + "</td>" +
+          '<td data-rotulo="Canal" class="num">' + esc(CANAIS[i.channel] || i.channel) + "</td>" +
+          '<td data-rotulo="Direção" class="num">' + esc(DIRECOES[i.direction] || i.direction) + "</td>" +
           '<td data-rotulo="Pessoa" class="nome"><span class="celula">' + esc(pessoa ? pessoa.name : "—") + demoTag(pessoa) + "</span></td>" +
           '<td data-rotulo="Empresa"><span class="celula">' + esc(empresa ? empresa.name : "—") + demoTag(empresa) + "</span></td>" +
           '<td data-rotulo="Negócio">' + esc(l ? l.nome + (l.projeto ? " · " + l.projeto : "") : "—") + "</td>" +
