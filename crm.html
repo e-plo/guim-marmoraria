@@ -142,7 +142,8 @@ textarea.campo { min-height: 4.5rem; resize: vertical; }
 .grupo { display: grid; gap: 0.3rem; min-width: 0; align-content: start; align-items: start; }
 .grupo > .campo, .grupo > input.campo, .grupo > select.campo { height: 2.375rem; min-height: 2.375rem; align-self: start; }
 .grupo > textarea.campo { height: auto; min-height: 4.5rem; }
-input[type="date"].campo { height: 2.375rem; }
+input[type="date"].campo, input[type="datetime-local"].campo { height: 2.375rem; }
+input[type="datetime-local"]::-webkit-calendar-picker-indicator { cursor: pointer; }
 input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
 .grupo label { font-size: var(--texto-pequeno); font-weight: 600; color: var(--tinta-2); }
 @media (max-width: 40rem) { .form-grade { grid-template-columns: minmax(0, 1fr); } }
@@ -205,6 +206,8 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
 .gaveta-pe .espaco { flex: 1; }
 .bloco { display: grid; gap: 0.625rem; padding-top: 1rem; border-top: 1px solid var(--fio-claro); }
 .bloco h3 { font-size: 0.9375rem; font-weight: 600; }
+.bloco-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.bloco .notas .vazio { color: var(--tinta-suave); }
 .notas { display: grid; gap: 0.5rem; }
 .nota { display: grid; gap: 0.125rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--fio-claro); white-space: pre-wrap; overflow-wrap: anywhere; }
 .nota time { font-size: var(--texto-pequeno); color: var(--tinta-suave); }
@@ -302,7 +305,9 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         <ul>
           <li><a href="#funil" data-secao="funil" title="Funil"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></svg><span class="rotulo">Funil</span></a></li>
           <li><a href="#cotacoes" data-secao="cotacoes" title="Cotações"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5l4 4V20.5H6z"/><path d="M14.5 3.5v4h4"/><path d="M9 12h6.5M9 15.5h6.5"/></svg><span class="rotulo">Cotações</span></a></li>
-          <li><a href="#clientes" data-secao="clientes" title="Clientes"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg><span class="rotulo">Clientes</span></a></li>
+          <li><a href="#contatos" data-secao="contatos" title="Contatos"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10h-9l-4 3.5v-3.5h-2z"/><path d="M8 9h8M8 12h5"/></svg><span class="rotulo">Contatos</span></a></li>
+          <li><a href="#pessoas" data-secao="pessoas" title="Pessoas"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg><span class="rotulo">Pessoas</span></a></li>
+          <li><a href="#empresas" data-secao="empresas" title="Empresas"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20.5v-16h9v16"/><path d="M13.5 9.5h6v11"/><path d="M7.5 8h3M7.5 11.5h3M7.5 15h3M16 13h1.5M16 16.5h1.5"/><path d="M3 20.5h18"/></svg><span class="rotulo">Empresas</span></a></li>
           <li><a href="#catalogo" data-secao="catalogo" title="Catálogo"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3.5l8 4-8 4z"/><path d="M4 12l8 4 8-4M4 16.5l8 4 8-4"/></svg><span class="rotulo">Catálogo</span></a></li>
           <li><a href="#configuracoes" data-secao="configuracoes" title="Configurações"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="rotulo">Configurações</span></a></li>
         </ul>
@@ -368,7 +373,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
             </div>
             <div class="tabela-wrap">
               <table class="tabela">
-                <thead><tr><th>Nº</th><th>Cliente</th><th>Título</th><th>Status</th><th>Validade</th><th class="num">Total</th></tr></thead>
+                <thead><tr><th>Nº</th><th>Pessoa</th><th>Título</th><th>Status</th><th>Validade</th><th class="num">Total</th></tr></thead>
                 <tbody id="cotTabela"></tbody>
               </table>
             </div>
@@ -378,8 +383,9 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
             <button type="button" id="voltarCotacoes" class="btn btn-texto voltar">← Cotações</button>
             <div class="form-grade">
               <div class="grupo largo"><label for="qTitulo">Título</label><input id="qTitulo" class="campo" /></div>
-              <div class="grupo"><label for="qCliente">Cliente</label><select id="qCliente" class="campo"></select></div>
-              <div class="grupo"><label for="qLead">Lead</label><select id="qLead" class="campo"></select></div>
+              <div class="grupo"><label for="qCliente">Pessoa</label><select id="qCliente" class="campo"></select></div>
+              <div class="grupo"><label for="qEmpresa">Empresa</label><select id="qEmpresa" class="campo"></select></div>
+              <div class="grupo"><label for="qLead">Negócio (lead)</label><select id="qLead" class="campo"></select></div>
               <div class="grupo"><label for="qStatus">Status</label>
                 <select id="qStatus" class="campo">
                   <option value="rascunho">Rascunho</option>
@@ -443,17 +449,55 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
           </div>
         </section>
 
-        <!-- CLIENTES -->
-        <section id="sec-clientes" class="secao" hidden>
+        <!-- CONTATOS -->
+        <section id="sec-contatos" class="secao" hidden>
           <div class="ferramentas">
-            <input id="cliBusca" class="busca" type="search" placeholder="Buscar" aria-label="Buscar cliente" />
+            <select id="ctCanal" class="campo" aria-label="Filtrar canal">
+              <option value="">Todos</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="ligacao">Ligação</option>
+              <option value="visita">Visita</option>
+              <option value="email">E-mail</option>
+              <option value="outro">Outro</option>
+            </select>
+            <input id="ctBusca" class="busca" type="search" placeholder="Buscar" aria-label="Buscar contato" />
             <span class="espaco"></span>
-            <button type="button" id="novoClienteBtn" class="btn btn-principal">Novo cliente</button>
+            <button type="button" id="novoContatoBtn" class="btn btn-principal">Novo contato</button>
           </div>
           <div class="tabela-wrap">
             <table class="tabela">
-              <thead><tr><th>Nome</th><th>WhatsApp</th><th>Bairro</th><th class="num">Leads</th><th class="num">Cotações</th><th><span class="visualmente-oculto">WhatsApp</span></th></tr></thead>
+              <thead><tr><th>Data/hora</th><th>Canal</th><th>Direção</th><th>Pessoa</th><th>Empresa</th><th>Negócio</th><th>Resumo</th></tr></thead>
+              <tbody id="ctTabela"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PESSOAS -->
+        <section id="sec-pessoas" class="secao" hidden>
+          <div class="ferramentas">
+            <input id="cliBusca" class="busca" type="search" placeholder="Buscar" aria-label="Buscar pessoa" />
+            <span class="espaco"></span>
+            <button type="button" id="novoClienteBtn" class="btn btn-principal">Nova pessoa</button>
+          </div>
+          <div class="tabela-wrap">
+            <table class="tabela">
+              <thead><tr><th>Nome</th><th>Empresa</th><th>Cargo/papel</th><th>WhatsApp</th><th>Bairro</th><th class="num">Leads</th><th class="num">Cotações</th><th><span class="visualmente-oculto">WhatsApp</span></th></tr></thead>
               <tbody id="cliTabela"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- EMPRESAS -->
+        <section id="sec-empresas" class="secao" hidden>
+          <div class="ferramentas">
+            <input id="empBusca" class="busca" type="search" placeholder="Buscar" aria-label="Buscar empresa" />
+            <span class="espaco"></span>
+            <button type="button" id="novaEmpresaBtn" class="btn btn-principal">Nova empresa</button>
+          </div>
+          <div class="tabela-wrap">
+            <table class="tabela">
+              <thead><tr><th>Empresa</th><th>Segmento</th><th>Bairro</th><th>Telefone</th><th class="num">Pessoas</th><th class="num">Leads</th><th class="num">Contatos</th></tr></thead>
+              <tbody id="empTabela"></tbody>
             </table>
           </div>
         </section>
@@ -555,7 +599,8 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
           <div class="grupo"><label for="lProjeto">Projeto</label><input id="lProjeto" class="campo" /></div>
           <div class="grupo"><label for="lMaterial">Material</label><input id="lMaterial" class="campo" /></div>
           <div class="grupo"><label for="lBairro">Bairro</label><input id="lBairro" class="campo" /></div>
-          <div class="grupo"><label for="lCliente">Cliente</label><select id="lCliente" class="campo"></select></div>
+          <div class="grupo"><label for="lCliente">Pessoa</label><select id="lCliente" class="campo"></select></div>
+          <div class="grupo"><label for="lEmpresa">Empresa</label><select id="lEmpresa" class="campo"></select></div>
           <div class="grupo"><label for="lEtapa">Etapa</label>
             <select id="lEtapa" class="campo">
               <option value="novo">Novo</option><option value="medicao">Medição</option><option value="orcado">Orçado</option><option value="fechado">Fechado</option><option value="perdido">Perdido</option>
@@ -575,6 +620,11 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         <div class="bloco" id="leadCotacoesBloco" hidden>
           <h3>Cotações</h3>
           <ul class="notas" id="leadCotacoes"></ul>
+        </div>
+
+        <div class="bloco" id="leadContatosBloco" hidden>
+          <div class="bloco-topo"><h3>Contatos</h3><button type="button" id="leadRegistrarContato" class="btn">Registrar contato</button></div>
+          <div class="notas" id="leadContatosLista"></div>
         </div>
 
         <div class="bloco" id="leadNotasBloco" hidden>
@@ -599,7 +649,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
   <div id="cliFundo" class="gaveta-fundo" hidden>
     <aside class="gaveta" role="dialog" aria-modal="true" aria-labelledby="cliTitulo">
       <div class="gaveta-topo">
-        <h2 id="cliTitulo">Cliente</h2>
+        <h2 id="cliTitulo">Pessoa</h2>
         <button type="button" class="btn-icone" id="cliFechar" aria-label="Fechar"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
       </div>
       <div class="gaveta-corpo">
@@ -608,9 +658,15 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
           <div class="grupo"><label for="kWhatsapp">WhatsApp</label><input id="kWhatsapp" class="campo" inputmode="tel" /></div>
           <div class="grupo"><label for="kEmail">E-mail</label><input id="kEmail" class="campo" type="email" /></div>
           <div class="grupo"><label for="kDoc">CPF/CNPJ</label><input id="kDoc" class="campo" /></div>
+          <div class="grupo"><label for="kEmpresa">Empresa</label><select id="kEmpresa" class="campo"></select></div>
+          <div class="grupo"><label for="kCargo">Cargo/papel</label><input id="kCargo" class="campo" /></div>
           <div class="grupo"><label for="kBairro">Bairro</label><input id="kBairro" class="campo" /></div>
           <div class="grupo"><label for="kEndereco">Endereço</label><input id="kEndereco" class="campo" /></div>
           <div class="grupo largo"><label for="kObs">Observações</label><textarea id="kObs" class="campo"></textarea></div>
+        </div>
+        <div class="bloco" id="cliContatosBloco" hidden>
+          <div class="bloco-topo"><h3>Contatos</h3><button type="button" id="cliRegistrarContato" class="btn">Registrar contato</button></div>
+          <div class="notas" id="cliContatosLista"></div>
         </div>
         <div class="bloco" id="cliVinculos" hidden>
           <h3>Leads e cotações</h3>
@@ -705,6 +761,82 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
   </div>
 
 
+  <!-- Gaveta da empresa -->
+  <div id="empFundo" class="gaveta-fundo" hidden>
+    <aside class="gaveta" role="dialog" aria-modal="true" aria-labelledby="empTitulo">
+      <div class="gaveta-topo">
+        <h2 id="empTitulo">Empresa</h2>
+        <button type="button" class="btn-icone" id="empFechar" aria-label="Fechar"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+      </div>
+      <div class="gaveta-corpo">
+        <div class="form-grade">
+          <div class="grupo"><label for="eNome">Nome</label><input id="eNome" class="campo" /></div>
+          <div class="grupo"><label for="eCnpj">CNPJ</label><input id="eCnpj" class="campo" /></div>
+          <div class="grupo"><label for="eSegmento">Segmento</label><input id="eSegmento" class="campo" list="segmentosLista" /></div>
+          <datalist id="segmentosLista"><option value="Construtora"></option><option value="Arquitetura"></option><option value="Marcenaria"></option><option value="Incorporadora"></option></datalist>
+          <div class="grupo"><label for="eTelefone">Telefone</label><input id="eTelefone" class="campo" inputmode="tel" /></div>
+          <div class="grupo"><label for="eEmail">E-mail</label><input id="eEmail" class="campo" type="email" /></div>
+          <div class="grupo"><label for="eBairro">Bairro</label><input id="eBairro" class="campo" /></div>
+          <div class="grupo largo"><label for="eEndereco">Endereço</label><input id="eEndereco" class="campo" /></div>
+          <div class="grupo largo"><label for="eObs">Observações</label><textarea id="eObs" class="campo"></textarea></div>
+        </div>
+        <div class="bloco" id="empPessoasBloco" hidden>
+          <h3>Pessoas</h3>
+          <ul class="notas" id="empPessoasLista"></ul>
+        </div>
+        <div class="bloco" id="empLeadsBloco" hidden>
+          <h3>Leads</h3>
+          <ul class="notas" id="empLeadsLista"></ul>
+        </div>
+        <div class="bloco" id="empContatosBloco" hidden>
+          <div class="bloco-topo"><h3>Contatos</h3><button type="button" id="empRegistrarContato" class="btn">Registrar contato</button></div>
+          <div class="notas" id="empContatosLista"></div>
+        </div>
+      </div>
+      <div class="gaveta-pe">
+        <button type="button" id="empExcluir" class="btn btn-perigo" hidden>Excluir</button>
+        <span class="espaco"></span>
+        <button type="button" id="empSalvar" class="btn btn-principal">Salvar</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Gaveta do contato (interação) -->
+  <div id="ctFundo" class="gaveta-fundo" hidden>
+    <aside class="gaveta" role="dialog" aria-modal="true" aria-labelledby="ctTitulo">
+      <div class="gaveta-topo">
+        <h2 id="ctTitulo">Contato</h2>
+        <button type="button" class="btn-icone" id="ctFechar" aria-label="Fechar"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+      </div>
+      <div class="gaveta-corpo">
+        <div class="form-grade">
+          <div class="grupo"><label for="iCanal">Canal</label>
+            <select id="iCanal" class="campo">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="ligacao">Ligação</option>
+              <option value="visita">Visita</option>
+              <option value="email">E-mail</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div class="grupo"><label for="iDirecao">Direção</label>
+            <select id="iDirecao" class="campo"><option value="saida">Saída</option><option value="entrada">Entrada</option></select>
+          </div>
+          <div class="grupo"><label for="iQuando">Data/hora</label><input id="iQuando" class="campo" type="datetime-local" /></div>
+          <div class="grupo"><label for="iPessoa">Pessoa</label><select id="iPessoa" class="campo"></select></div>
+          <div class="grupo"><label for="iEmpresa">Empresa</label><select id="iEmpresa" class="campo"></select></div>
+          <div class="grupo"><label for="iLead">Negócio (lead)</label><select id="iLead" class="campo"></select></div>
+          <div class="grupo largo"><label for="iResumo">Resumo</label><textarea id="iResumo" class="campo"></textarea></div>
+        </div>
+      </div>
+      <div class="gaveta-pe">
+        <button type="button" id="ctExcluir" class="btn btn-perigo" hidden>Excluir</button>
+        <span class="espaco"></span>
+        <button type="button" id="ctSalvar" class="btn btn-principal">Salvar</button>
+      </div>
+    </aside>
+  </div>
+
   <div id="dialogoFundo" class="dialogo-fundo" hidden>
     <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dialogoTexto">
       <p id="dialogoTexto"></p>
@@ -735,7 +867,9 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     const STATUS_COT = { rascunho: "Rascunho", enviada: "Enviada", aprovada: "Aprovada", recusada: "Recusada" };
     const CATEGORIAS = { pedra: "Pedra", acabamento: "Acabamento", recorte: "Recorte", servico: "Serviço" };
     const UNIDADES = { m2: "m²", ml: "m", un: "un", verba: "verba" };
-    const SECOES = { funil: "Funil", cotacoes: "Cotações", clientes: "Clientes", catalogo: "Catálogo", configuracoes: "Configurações" };
+    const SECOES = { funil: "Funil", cotacoes: "Cotações", contatos: "Contatos", pessoas: "Pessoas", empresas: "Empresas", catalogo: "Catálogo", configuracoes: "Configurações" };
+    const CANAIS = { whatsapp: "WhatsApp", ligacao: "Ligação", visita: "Visita", email: "E-mail", outro: "Outro" };
+    const DIRECOES = { entrada: "Entrada", saida: "Saída" };
     const TIPOS = ["peca", "acabamento", "recorte", "servico"];
     const CATEGORIA_DO_TIPO = { peca: "pedra", acabamento: "acabamento", recorte: "recorte", servico: "servico" };
     const UNIDADE_DO_TIPO = { peca: "m2", acabamento: "ml", recorte: "un", servico: "verba" };
@@ -750,6 +884,10 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       quotes: [],
       paymentTerms: [],
       environments: [],
+      companies: [],
+      interactions: [],
+      interactionId: null,
+      companyId: null,
       secao: "funil",
       abaConfig: "empresa",
       paymentTermId: null,
@@ -976,7 +1114,17 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     });
 
     async function carregarTudo() {
-      await Promise.all([carregarLeads(), carregarClientes(), carregarProdutos(), carregarCotacoes(), carregarCondicoes(), carregarAmbientes()]);
+      await Promise.all([carregarLeads(), carregarClientes(), carregarProdutos(), carregarCotacoes(), carregarCondicoes(), carregarAmbientes(), carregarEmpresas(), carregarContatos()]);
+    }
+    async function carregarEmpresas() {
+      const { data, error } = await sb.from("companies").select("*").eq("client_id", state.client.id).order("name");
+      if (error) return falha("Erro ao carregar empresas", error);
+      state.companies = data || [];
+    }
+    async function carregarContatos() {
+      const { data, error } = await sb.from("interactions").select("*").eq("client_id", state.client.id).order("occurred_at", { ascending: false });
+      if (error) return falha("Erro ao carregar contatos", error);
+      state.interactions = data || [];
     }
     async function carregarCondicoes() {
       const { data, error } = await sb.from("payment_terms").select("*").eq("client_id", state.client.id).order("created_at");
@@ -995,7 +1143,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     }
     async function carregarClientes() {
       const { data, error } = await sb.from("customers").select("*").eq("client_id", state.client.id).order("name");
-      if (error) return falha("Erro ao carregar clientes", error);
+      if (error) return falha("Erro ao carregar pessoas", error);
       state.customers = data || [];
     }
     async function carregarProdutos() {
@@ -1030,7 +1178,9 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       if (!state.client) return;
       if (state.secao === "funil") renderFunil();
       if (state.secao === "cotacoes") renderCotacoes();
-      if (state.secao === "clientes") renderClientes();
+      if (state.secao === "contatos") renderContatos();
+      if (state.secao === "pessoas") renderClientes();
+      if (state.secao === "empresas") renderEmpresas();
       if (state.secao === "catalogo") renderCatalogo();
       if (state.secao === "configuracoes") renderConfiguracoes();
     }
@@ -1047,6 +1197,42 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         .map((c) => '<option value="' + esc(c.id) + '"' + (c.id === selecionado ? " selected" : "") + ">" + esc(c.name) + "</option>").join("");
     }
     const clientePorId = (id) => state.customers.find((c) => c.id === id) || null;
+    const empresaPorId = (id) => state.companies.find((e) => e.id === id) || null;
+    const contatoPorId = (id) => state.interactions.find((i) => i.id === id) || null;
+    const nomeEmpresa = (id) => { const e = empresaPorId(id); return e ? e.name : ""; };
+    const nomePessoa = (id) => { const c = clientePorId(id); return c ? c.name : ""; };
+    function opcoesEmpresas(selecionado) {
+      return '<option value="">—</option>' + state.companies
+        .map((e) => '<option value="' + esc(e.id) + '"' + (e.id === selecionado ? " selected" : "") + ">" + esc(e.name) + "</option>").join("");
+    }
+    function opcoesLeads(selecionado) {
+      return '<option value="">—</option>' + state.leads
+        .map((l) => '<option value="' + esc(l.id) + '"' + (l.id === selecionado ? " selected" : "") + ">" + esc(l.nome + (l.projeto ? " · " + l.projeto : "")) + "</option>").join("");
+    }
+    // Ao escolher uma pessoa ligada a uma empresa, preenche a empresa.
+    function sugerirEmpresa(pessoaId, selEmpresa) {
+      const p = clientePorId(pessoaId);
+      if (p && p.company_id && empresaPorId(p.company_id)) selEmpresa.value = p.company_id;
+    }
+    function paraDatetimeLocal(ts) {
+      const d = ts ? new Date(ts) : new Date();
+      const z = (n) => String(n).padStart(2, "0");
+      return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(d.getHours()) + ":" + z(d.getMinutes());
+    }
+    function listaContatosHtml(lista) {
+      if (!lista.length) return '<div class="vazio">Nenhum contato registrado.</div>';
+      return lista.slice(0, 8).map((i) => {
+        const quem = [nomePessoa(i.person_id), nomeEmpresa(i.company_id)].filter(Boolean).join(" · ");
+        return '<div class="nota"><time>' + esc(dataHoraBR(i.occurred_at)) + " · " + esc(CANAIS[i.channel] || i.channel) + " · " + esc(DIRECOES[i.direction] || i.direction) + (quem ? " · " + esc(quem) : "") + '</time><div><a href="#" data-contato="' + esc(i.id) + '">' + esc(i.summary) + "</a></div></div>";
+      }).join("");
+    }
+    function ligarContatosDaLista(box) {
+      box.querySelectorAll("[data-contato]").forEach((a) => a.addEventListener("click", (e) => {
+        e.preventDefault();
+        abrirContato(a.dataset.contato);
+      }));
+    }
+    const porDataDesc = (a, b) => new Date(b.occurred_at) - new Date(a.occurred_at);
     const leadPorId = (id) => state.leads.find((l) => l.id === id) || null;
 
     // ── Funil ──
@@ -1169,6 +1355,13 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       $("lMaterial").value = l ? l.material || "" : "";
       $("lBairro").value = l ? l.bairro || "" : "";
       $("lCliente").innerHTML = opcoesClientes(l ? l.customer_id : null);
+      $("lEmpresa").innerHTML = opcoesEmpresas(l ? l.company_id : null);
+      $("leadContatosBloco").hidden = !l;
+      if (l) {
+        const cts = state.interactions.filter((i) => i.lead_id === l.id).sort(porDataDesc);
+        $("leadContatosLista").innerHTML = listaContatosHtml(cts);
+        ligarContatosDaLista($("leadContatosLista"));
+      }
       $("lEtapa").value = l ? l.status : "novo";
       $("lValor").value = l && Number(l.valor) > 0 ? Number(l.valor) : "";
       $("lProximo").value = l ? l.next_step || "" : "";
@@ -1236,6 +1429,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         projeto: $("lProjeto").value.trim() || "Orçamento",
         material: $("lMaterial").value.trim() || null,
         customer_id: $("lCliente").value || null,
+        company_id: $("lEmpresa").value || null,
         valor: Number($("lValor").value || 0),
         status: $("lEtapa").value,
         next_step: $("lProximo").value.trim() || null,
@@ -1258,6 +1452,12 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       fecharLead();
       await Promise.all([carregarLeads(), carregarCotacoes()]);
       renderSecao();
+    });
+    $("lCliente").addEventListener("change", () => sugerirEmpresa($("lCliente").value, $("lEmpresa")));
+    $("leadRegistrarContato").addEventListener("click", () => {
+      const l = leadPorId(state.leadId);
+      if (!l) return;
+      abrirContato(null, { lead_id: l.id, person_id: l.customer_id || null, company_id: l.company_id || null });
     });
     $("leadNovaCotacao").addEventListener("click", async () => {
       const l = leadPorId(state.leadId);
@@ -1288,7 +1488,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       if (!lista.length) { tb.innerHTML = '<tr><td class="vazio" colspan="6">Nenhuma cotação.</td></tr>'; return; }
       tb.innerHTML = lista.map((c) => '<tr data-id="' + esc(c.id) + '" tabindex="0">' +
         '<td data-rotulo="Nº">' + c.quote_number + "</td>" +
-        '<td data-rotulo="Cliente" class="nome">' + esc(nomeDaCotacao(c)) + "</td>" +
+        '<td data-rotulo="Pessoa" class="nome">' + esc(nomeDaCotacao(c)) + "</td>" +
         '<td data-rotulo="Título"><span class="celula">' + esc(c.title) + demoTag(c) + "</span></td>" +
         '<td data-rotulo="Status">' + esc(STATUS_COT[c.status] || c.status) + "</td>" +
         '<td data-rotulo="Validade">' + dataBR(c.valid_until) + "</td>" +
@@ -1325,6 +1525,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         const lead = opts.lead || null;
         quote = {
           id: null, client_id: c.id, lead_id: lead ? lead.id : null, customer_id: lead ? lead.customer_id : null,
+          company_id: lead ? (lead.company_id || (clientePorId(lead.customer_id) || {}).company_id || null) : null,
           quote_number: null, title: lead ? (lead.projeto || "Orçamento") : "", status: "rascunho",
           valid_until: somaDias(c.default_validity_days ?? 10),
           lead_time_days: c.default_lead_time_days ?? 15,
@@ -1363,6 +1564,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       const q = state.quote;
       $("qTitulo").value = q.title || "";
       $("qCliente").innerHTML = opcoesClientes(q.customer_id);
+      $("qEmpresa").innerHTML = opcoesEmpresas(q.company_id);
       $("qLead").innerHTML = '<option value="">—</option>' + state.leads.map((l) => '<option value="' + esc(l.id) + '"' + (l.id === q.lead_id ? " selected" : "") + ">" + esc(l.nome + (l.projeto ? " · " + l.projeto : "")) + "</option>").join("");
       $("qStatus").value = q.status || "rascunho";
       $("qValidade").value = q.valid_until || "";
@@ -1515,10 +1717,12 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     });
     $("qDesconto").addEventListener("input", calcularTotais);
     ["qTitulo", "qValidade", "qPrazo", "qPagamento", "qObs", "qStatus"].forEach((id) => $(id).addEventListener("input", atualizarEnvio));
-    $("qCliente").addEventListener("change", () => { atualizarEnvio(); atualizarBotaoLead(); });
+    $("qCliente").addEventListener("change", () => { sugerirEmpresa($("qCliente").value, $("qEmpresa")); atualizarEnvio(); atualizarBotaoLead(); });
     $("qLead").addEventListener("change", () => {
       const l = leadPorId($("qLead").value);
       if (l && l.customer_id && !$("qCliente").value) $("qCliente").value = l.customer_id;
+      if (l && l.company_id && !$("qEmpresa").value) $("qEmpresa").value = l.company_id;
+      else if (l) sugerirEmpresa($("qCliente").value, $("qEmpresa"));
       atualizarEnvio();
       atualizarBotaoLead();
     });
@@ -1527,6 +1731,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       const q = state.quote;
       q.title = $("qTitulo").value.trim();
       q.customer_id = $("qCliente").value || null;
+      q.company_id = $("qEmpresa").value || null;
       q.lead_id = $("qLead").value || null;
       q.status = $("qStatus").value;
       q.valid_until = $("qValidade").value || null;
@@ -1640,7 +1845,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       if (!q.title) { aviso("Informe o título."); $("qTitulo").focus(); return false; }
       const t = totais();
       const payload = {
-        lead_id: q.lead_id, customer_id: q.customer_id, title: q.title, status: q.status,
+        lead_id: q.lead_id, customer_id: q.customer_id, company_id: q.company_id || null, title: q.title, status: q.status,
         valid_until: q.valid_until, lead_time_days: q.lead_time_days, payment_terms: q.payment_terms,
         payment_term_id: q.payment_term_id || null,
         discount: t.desc, total: t.total, notes: q.notes
@@ -1717,14 +1922,16 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     // ── Clientes ──
     function renderClientes() {
       const q = $("cliBusca").value.trim().toLowerCase();
-      const lista = state.customers.filter((c) => !q || [c.name, c.whatsapp, c.email, c.neighborhood, c.cpf_cnpj, c.address].filter(Boolean).join(" ").toLowerCase().includes(q));
+      const lista = state.customers.filter((c) => !q || [c.name, c.whatsapp, c.email, c.neighborhood, c.cpf_cnpj, c.address, c.role_title, nomeEmpresa(c.company_id)].filter(Boolean).join(" ").toLowerCase().includes(q));
       const tb = $("cliTabela");
-      if (!lista.length) { tb.innerHTML = '<tr><td class="vazio" colspan="6">Nenhum cliente.</td></tr>'; return; }
+      if (!lista.length) { tb.innerHTML = '<tr><td class="vazio" colspan="8">Nenhuma pessoa.</td></tr>'; return; }
       tb.innerHTML = lista.map((c) => {
         const nl = state.leads.filter((l) => l.customer_id === c.id).length;
         const nq = state.quotes.filter((x) => x.customer_id === c.id).length;
         return '<tr data-id="' + esc(c.id) + '" tabindex="0">' +
           '<td data-rotulo="Nome" class="nome"><span class="celula">' + esc(c.name) + demoTag(c) + "</span></td>" +
+          '<td data-rotulo="Empresa">' + esc(nomeEmpresa(c.company_id) || "—") + "</td>" +
+          '<td data-rotulo="Cargo/papel">' + esc(c.role_title || "—") + "</td>" +
           '<td data-rotulo="WhatsApp">' + esc(c.whatsapp || "—") + "</td>" +
           '<td data-rotulo="Bairro">' + esc(c.neighborhood || "—") + "</td>" +
           '<td data-rotulo="Leads" class="num">' + nl + "</td>" +
@@ -1741,7 +1948,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       if (gav) gav.scrollTop = 0;
       state.customerId = id || null;
       const c = id ? clientePorId(id) : null;
-      $("cliTitulo").textContent = c ? c.name : "Novo cliente";
+      $("cliTitulo").textContent = c ? c.name : "Nova pessoa";
       $("kNome").value = c ? c.name || "" : "";
       $("kWhatsapp").value = c ? c.whatsapp || "" : "";
       $("kEmail").value = c ? c.email || "" : "";
@@ -1749,6 +1956,14 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       $("kBairro").value = c ? c.neighborhood || "" : "";
       $("kEndereco").value = c ? c.address || "" : "";
       $("kObs").value = c ? c.notes || "" : "";
+      $("kEmpresa").innerHTML = opcoesEmpresas(c ? c.company_id : null);
+      $("kCargo").value = c ? c.role_title || "" : "";
+      $("cliContatosBloco").hidden = !c;
+      if (c) {
+        const cts = state.interactions.filter((i) => i.person_id === c.id).sort(porDataDesc);
+        $("cliContatosLista").innerHTML = listaContatosHtml(cts);
+        ligarContatosDaLista($("cliContatosLista"));
+      }
       $("cliExcluir").hidden = !c;
       const vinc = [];
       if (c) {
@@ -1776,24 +1991,238 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         cpf_cnpj: $("kDoc").value.trim() || null,
         neighborhood: $("kBairro").value.trim() || null,
         address: $("kEndereco").value.trim() || null,
-        notes: $("kObs").value.trim() || null
+        notes: $("kObs").value.trim() || null,
+        company_id: $("kEmpresa").value || null,
+        role_title: $("kCargo").value.trim() || null
       };
       let error;
       if (state.customerId) ({ error } = await sb.from("customers").update(payload).eq("id", state.customerId));
       else ({ error } = await sb.from("customers").insert({ ...payload, client_id: state.client.id }));
-      if (error) return falha("Erro ao salvar cliente", error);
+      if (error) return falha("Erro ao salvar pessoa", error);
       fecharCliente();
       await carregarClientes();
       renderSecao();
-      aviso("Cliente salvo.");
+      aviso("Pessoa salva.");
     });
     $("cliExcluir").addEventListener("click", async () => {
-      if (!state.customerId || !await confirmar("Excluir este cliente?")) return;
+      if (!state.customerId || !await confirmar("Excluir esta pessoa?")) return;
       const { error } = await sb.from("customers").delete().eq("id", state.customerId);
-      if (error) return falha("Erro ao excluir cliente", error);
+      if (error) return falha("Erro ao excluir pessoa", error);
       fecharCliente();
-      await Promise.all([carregarClientes(), carregarLeads(), carregarCotacoes()]);
+      await Promise.all([carregarClientes(), carregarLeads(), carregarCotacoes(), carregarContatos()]);
       renderSecao();
+    });
+    $("cliRegistrarContato").addEventListener("click", () => {
+      const c = clientePorId(state.customerId);
+      if (!c) return;
+      abrirContato(null, { person_id: c.id, company_id: c.company_id || null });
+    });
+
+    // ── Contatos (histórico de interações) ──
+    function renderContatos() {
+      const canal = $("ctCanal").value;
+      const q = $("ctBusca").value.trim().toLowerCase();
+      const lista = state.interactions.filter((i) => (!canal || i.channel === canal) &&
+        (!q || [i.summary, nomePessoa(i.person_id), nomeEmpresa(i.company_id), (leadPorId(i.lead_id) || {}).nome, (leadPorId(i.lead_id) || {}).projeto, CANAIS[i.channel]].filter(Boolean).join(" ").toLowerCase().includes(q)))
+        .sort(porDataDesc);
+      const tb = $("ctTabela");
+      if (!lista.length) { tb.innerHTML = '<tr><td class="vazio" colspan="7">Nenhum contato.</td></tr>'; return; }
+      tb.innerHTML = lista.map((i) => {
+        const l = leadPorId(i.lead_id);
+        const pessoa = clientePorId(i.person_id);
+        const empresa = empresaPorId(i.company_id);
+        return '<tr data-id="' + esc(i.id) + '" tabindex="0">' +
+          '<td data-rotulo="Data/hora">' + esc(dataHoraBR(i.occurred_at)) + "</td>" +
+          '<td data-rotulo="Canal">' + esc(CANAIS[i.channel] || i.channel) + "</td>" +
+          '<td data-rotulo="Direção">' + esc(DIRECOES[i.direction] || i.direction) + "</td>" +
+          '<td data-rotulo="Pessoa" class="nome"><span class="celula">' + esc(pessoa ? pessoa.name : "—") + demoTag(pessoa) + "</span></td>" +
+          '<td data-rotulo="Empresa"><span class="celula">' + esc(empresa ? empresa.name : "—") + demoTag(empresa) + "</span></td>" +
+          '<td data-rotulo="Negócio">' + esc(l ? l.nome + (l.projeto ? " · " + l.projeto : "") : "—") + "</td>" +
+          '<td data-rotulo="Resumo"><span class="celula">' + esc(i.summary) + demoTag(i) + "</span></td></tr>";
+      }).join("");
+      ligarLinhas(tb, (id) => abrirContato(id));
+    }
+    $("ctCanal").addEventListener("change", renderContatos);
+    $("ctBusca").addEventListener("input", renderContatos);
+    $("novoContatoBtn").addEventListener("click", () => abrirContato(null));
+
+    function abrirContato(id, prefill = {}) {
+      const gav = document.querySelector("#ctFundo .gaveta");
+      state.interactionId = id || null;
+      const i = id ? contatoPorId(id) : null;
+      const base = i || prefill || {};
+      $("ctTitulo").textContent = i ? "Contato" : "Novo contato";
+      $("iCanal").value = base.channel || "whatsapp";
+      $("iDirecao").value = base.direction || "saida";
+      $("iQuando").value = paraDatetimeLocal(i ? i.occurred_at : null);
+      $("iPessoa").innerHTML = opcoesClientes(base.person_id || null);
+      let empresa = base.company_id || null;
+      if (!empresa && base.person_id) empresa = (clientePorId(base.person_id) || {}).company_id || null;
+      $("iEmpresa").innerHTML = opcoesEmpresas(empresa);
+      $("iLead").innerHTML = opcoesLeads(base.lead_id || null);
+      $("iResumo").value = i ? i.summary || "" : "";
+      $("ctExcluir").hidden = !i;
+      $("ctFundo").hidden = false;
+      if (gav) gav.scrollTop = 0;
+      $("iResumo").focus({ preventScroll: true });
+    }
+    function fecharContato() { $("ctFundo").hidden = true; state.interactionId = null; }
+    $("ctFechar").addEventListener("click", fecharContato);
+    $("ctFundo").addEventListener("click", (e) => { if (e.target === $("ctFundo")) fecharContato(); });
+    $("iPessoa").addEventListener("change", () => sugerirEmpresa($("iPessoa").value, $("iEmpresa")));
+    $("iLead").addEventListener("change", () => {
+      const l = leadPorId($("iLead").value);
+      if (!l) return;
+      if (l.customer_id && !$("iPessoa").value) $("iPessoa").value = l.customer_id;
+      if (l.company_id && !$("iEmpresa").value) $("iEmpresa").value = l.company_id;
+      else sugerirEmpresa($("iPessoa").value, $("iEmpresa"));
+    });
+    async function atualizarAposContato() {
+      await carregarContatos();
+      renderSecao();
+      // Atualiza listas de contatos em gavetas abertas
+      if (!$("leadFundo").hidden && state.leadId) {
+        const cts = state.interactions.filter((i) => i.lead_id === state.leadId).sort(porDataDesc);
+        $("leadContatosLista").innerHTML = listaContatosHtml(cts);
+        ligarContatosDaLista($("leadContatosLista"));
+      }
+      if (!$("cliFundo").hidden && state.customerId) {
+        const cts = state.interactions.filter((i) => i.person_id === state.customerId).sort(porDataDesc);
+        $("cliContatosLista").innerHTML = listaContatosHtml(cts);
+        ligarContatosDaLista($("cliContatosLista"));
+      }
+      if (!$("empFundo").hidden && state.companyId) preencherEmpresaVinculos(empresaPorId(state.companyId));
+    }
+    $("ctSalvar").addEventListener("click", async () => {
+      const summary = $("iResumo").value.trim();
+      if (!summary) { aviso("Informe o resumo."); $("iResumo").focus(); return; }
+      const quando = $("iQuando").value ? new Date($("iQuando").value) : new Date();
+      const payload = {
+        channel: $("iCanal").value,
+        direction: $("iDirecao").value,
+        occurred_at: isNaN(quando.getTime()) ? new Date().toISOString() : quando.toISOString(),
+        person_id: $("iPessoa").value || null,
+        company_id: $("iEmpresa").value || null,
+        lead_id: $("iLead").value || null,
+        summary
+      };
+      let error;
+      if (state.interactionId) ({ error } = await sb.from("interactions").update(payload).eq("id", state.interactionId));
+      else ({ error } = await sb.from("interactions").insert({ ...payload, client_id: state.client.id }));
+      if (error) return falha("Erro ao salvar contato", error);
+      fecharContato();
+      await atualizarAposContato();
+      aviso("Contato salvo.");
+    });
+    $("ctExcluir").addEventListener("click", async () => {
+      if (!state.interactionId || !await confirmar("Excluir este contato?")) return;
+      const { error } = await sb.from("interactions").delete().eq("id", state.interactionId);
+      if (error) return falha("Erro ao excluir contato", error);
+      fecharContato();
+      await atualizarAposContato();
+    });
+
+    // ── Empresas ──
+    function renderEmpresas() {
+      const q = $("empBusca").value.trim().toLowerCase();
+      const lista = state.companies.filter((e) => !q || [e.name, e.cnpj, e.segment, e.phone, e.email, e.neighborhood, e.address].filter(Boolean).join(" ").toLowerCase().includes(q));
+      const tb = $("empTabela");
+      if (!lista.length) { tb.innerHTML = '<tr><td class="vazio" colspan="7">Nenhuma empresa.</td></tr>'; return; }
+      tb.innerHTML = lista.map((e) => {
+        const np = state.customers.filter((c) => c.company_id === e.id).length;
+        const nl = state.leads.filter((l) => l.company_id === e.id).length;
+        const nc = state.interactions.filter((i) => i.company_id === e.id).length;
+        return '<tr data-id="' + esc(e.id) + '" tabindex="0">' +
+          '<td data-rotulo="Empresa" class="nome"><span class="celula">' + esc(e.name) + demoTag(e) + "</span></td>" +
+          '<td data-rotulo="Segmento">' + esc(e.segment || "—") + "</td>" +
+          '<td data-rotulo="Bairro">' + esc(e.neighborhood || "—") + "</td>" +
+          '<td data-rotulo="Telefone">' + esc(e.phone || "—") + "</td>" +
+          '<td data-rotulo="Pessoas" class="num">' + np + "</td>" +
+          '<td data-rotulo="Leads" class="num">' + nl + "</td>" +
+          '<td data-rotulo="Contatos" class="num">' + nc + "</td></tr>";
+      }).join("");
+      ligarLinhas(tb, abrirEmpresa);
+    }
+    $("empBusca").addEventListener("input", renderEmpresas);
+    $("novaEmpresaBtn").addEventListener("click", () => abrirEmpresa(null));
+
+    function preencherEmpresaVinculos(e) {
+      if (!e) {
+        $("empPessoasBloco").hidden = true;
+        $("empLeadsBloco").hidden = true;
+        $("empContatosBloco").hidden = true;
+        return;
+      }
+      const pessoas = state.customers.filter((c) => c.company_id === e.id);
+      $("empPessoasBloco").hidden = false;
+      $("empPessoasLista").innerHTML = pessoas.length ? pessoas.map((c) => '<li class="nota"><a href="#" data-pessoa="' + esc(c.id) + '">' + esc(c.name) + "</a><span>" + esc(c.role_title || "—") + "</span></li>").join("") : '<li class="nota"><span>Nenhuma pessoa vinculada.</span></li>';
+      $("empPessoasLista").querySelectorAll("[data-pessoa]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); fecharEmpresa(); abrirCliente(a.dataset.pessoa); }));
+      const leads = state.leads.filter((l) => l.company_id === e.id);
+      $("empLeadsBloco").hidden = !leads.length;
+      $("empLeadsLista").innerHTML = leads.map((l) => '<li class="nota"><a href="#" data-lead="' + esc(l.id) + '">Lead · ' + esc(l.nome) + (l.projeto ? " · " + esc(l.projeto) : "") + "</a><span>" + esc(etapaLabel(l.status)) + "</span></li>").join("");
+      $("empLeadsLista").querySelectorAll("[data-lead]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); fecharEmpresa(); abrirLead(a.dataset.lead); }));
+      const cts = state.interactions.filter((i) => i.company_id === e.id).sort(porDataDesc);
+      $("empContatosBloco").hidden = false;
+      $("empContatosLista").innerHTML = listaContatosHtml(cts);
+      ligarContatosDaLista($("empContatosLista"));
+    }
+    function abrirEmpresa(id) {
+      const gav = document.querySelector("#empFundo .gaveta");
+      state.companyId = id || null;
+      const e = id ? empresaPorId(id) : null;
+      $("empTitulo").textContent = e ? e.name : "Nova empresa";
+      $("eNome").value = e ? e.name || "" : "";
+      $("eCnpj").value = e ? e.cnpj || "" : "";
+      $("eSegmento").value = e ? e.segment || "" : "";
+      $("eTelefone").value = e ? e.phone || "" : "";
+      $("eEmail").value = e ? e.email || "" : "";
+      $("eBairro").value = e ? e.neighborhood || "" : "";
+      $("eEndereco").value = e ? e.address || "" : "";
+      $("eObs").value = e ? e.notes || "" : "";
+      $("empExcluir").hidden = !e;
+      preencherEmpresaVinculos(e);
+      $("empFundo").hidden = false;
+      if (gav) gav.scrollTop = 0;
+      $("eNome").focus({ preventScroll: true });
+    }
+    function fecharEmpresa() { $("empFundo").hidden = true; state.companyId = null; }
+    $("empFechar").addEventListener("click", fecharEmpresa);
+    $("empFundo").addEventListener("click", (e) => { if (e.target === $("empFundo")) fecharEmpresa(); });
+    $("empSalvar").addEventListener("click", async () => {
+      const name = $("eNome").value.trim();
+      if (!name) { aviso("Informe o nome."); $("eNome").focus(); return; }
+      const payload = {
+        name,
+        cnpj: $("eCnpj").value.trim() || null,
+        segment: $("eSegmento").value.trim() || null,
+        phone: $("eTelefone").value.trim() || null,
+        email: $("eEmail").value.trim() || null,
+        neighborhood: $("eBairro").value.trim() || null,
+        address: $("eEndereco").value.trim() || null,
+        notes: $("eObs").value.trim() || null
+      };
+      let error;
+      if (state.companyId) ({ error } = await sb.from("companies").update(payload).eq("id", state.companyId));
+      else ({ error } = await sb.from("companies").insert({ ...payload, client_id: state.client.id }));
+      if (error) return falha("Erro ao salvar empresa", error);
+      fecharEmpresa();
+      await carregarEmpresas();
+      renderSecao();
+      aviso("Empresa salva.");
+    });
+    $("empExcluir").addEventListener("click", async () => {
+      if (!state.companyId || !await confirmar("Excluir esta empresa? As pessoas, leads e contatos vinculados serão mantidos, sem a empresa.")) return;
+      const { error } = await sb.from("companies").delete().eq("id", state.companyId);
+      if (error) return falha("Erro ao excluir empresa", error);
+      fecharEmpresa();
+      await Promise.all([carregarEmpresas(), carregarClientes(), carregarLeads(), carregarCotacoes(), carregarContatos()]);
+      renderSecao();
+    });
+    $("empRegistrarContato").addEventListener("click", () => {
+      const e = empresaPorId(state.companyId);
+      if (!e) return;
+      const pessoas = state.customers.filter((c) => c.company_id === e.id);
+      abrirContato(null, { company_id: e.id, person_id: pessoas.length === 1 ? pessoas[0].id : null });
     });
 
     // ── Catálogo ──
@@ -2032,7 +2461,9 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     function atualizarContagemDemo() {
       const itens = [
         ["Leads", state.leads.filter((l) => l.is_demo).length],
-        ["Clientes", state.customers.filter((c) => c.is_demo).length],
+        ["Pessoas", state.customers.filter((c) => c.is_demo).length],
+        ["Empresas", state.companies.filter((e) => e.is_demo).length],
+        ["Contatos", state.interactions.filter((i) => i.is_demo).length],
         ["Cotações", state.quotes.filter((x) => x.is_demo).length],
         ["Itens de catálogo", state.products.filter((p) => p.is_demo).length],
         ["Condições de pagamento", state.paymentTerms.filter((t) => t.is_demo).length],
@@ -2058,7 +2489,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       if (error) return falha("Erro ao carregar dados demo", error);
       await recarregarAposDemo();
       const d = data || {};
-      aviso("Dados demo carregados: " + (d.customers || 0) + " clientes, " + (d.leads || 0) + " leads, " + (d.quotes || 0) + " cotações.");
+      aviso("Dados demo carregados: " + (d.customers || 0) + " pessoas, " + (d.companies || 0) + " empresas, " + (d.leads || 0) + " leads, " + (d.quotes || 0) + " cotações, " + (d.interactions || 0) + " contatos.");
     });
     $("limparDemoBtn").addEventListener("click", async () => {
       if (!await confirmar("Limpar todos os dados demo? Os cadastros reais não serão alterados.")) return;
@@ -2069,13 +2500,15 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       if (error) return falha("Erro ao limpar dados demo", error);
       await recarregarAposDemo();
       const d = data || {};
-      const total = ["quotes", "leads", "customers", "products", "payment_terms", "environments"].reduce((a, k) => a + Number(d[k] || 0), 0);
+      const total = ["quotes", "leads", "customers", "companies", "interactions", "products", "payment_terms", "environments"].reduce((a, k) => a + Number(d[k] || 0), 0);
       aviso(total ? "Dados demo removidos." : "Não havia dados demo.");
     });
 
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       if (!$("leadFundo").hidden) fecharLead();
+      else if (!$("ctFundo").hidden) fecharContato();
+      else if (!$("empFundo").hidden) fecharEmpresa();
       else if (!$("cliFundo").hidden) fecharCliente();
       else if (!$("prodFundo").hidden) fecharProduto();
       else if (!$("condFundo").hidden) fecharCondicao();
