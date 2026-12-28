@@ -228,6 +228,18 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
 .voltar { justify-self: start; }
 
 .config-form { max-width: 44rem; display: grid; gap: 1rem; }
+.abas { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--fio-claro); }
+.abas button { padding: 0.5rem 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--tinta-suave); }
+.abas button[aria-selected="true"] { border-bottom-color: var(--tinta); color: var(--tinta); font-weight: 600; }
+.cadastro { display: grid; gap: 1rem; }
+.demo { margin-left: 0.375rem; font-size: var(--texto-pequeno); font-weight: 400; color: var(--tinta-suave); }
+.resumo { font-size: var(--texto-pequeno); color: var(--tinta-suave); }
+.itens .amb { min-width: 8.5rem; max-width: 11rem; }
+.demo-contagem { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.75rem 1.5rem; max-width: 44rem; }
+.demo-contagem div { display: grid; gap: 0.125rem; padding-top: 0.5rem; border-top: 1px solid var(--fio-claro); }
+.demo-contagem dt { font-size: var(--texto-pequeno); color: var(--tinta-suave); }
+.demo-contagem dd { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.demo-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 .aviso { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 60; padding: 0.5rem 0.875rem; border: 1px solid var(--fio); border-radius: var(--raio); background: var(--superficie); color: var(--tinta); font-size: 0.875rem; max-width: calc(100vw - 2rem); }
 </style>
@@ -351,13 +363,13 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
               </div>
               <div class="grupo"><label for="qValidade">Validade</label><input id="qValidade" class="campo" type="date" /></div>
               <div class="grupo"><label for="qPrazo">Prazo de entrega (dias úteis)</label><input id="qPrazo" class="campo" type="number" min="0" step="1" /></div>
-              <div class="grupo"><label for="qPagamento">Condições de pagamento</label><input id="qPagamento" class="campo" /></div>
+              <div class="grupo"><label for="qPagamento">Condições de pagamento</label><select id="qPagamento" class="campo"></select><span id="qPagamentoResumo" class="resumo"></span></div>
             </div>
 
             <div class="cotacao-bloco" data-bloco="peca">
               <div class="cotacao-bloco-topo"><h2>Peças</h2><button type="button" class="btn" data-add="peca">Adicionar peça</button></div>
               <div class="itens-wrap"><table class="itens">
-                <thead><tr><th>Ambiente / peça</th><th>Pedra</th><th class="num">Larg. cm</th><th class="num">Prof. cm</th><th class="num">m²</th><th class="num">R$/m²</th><th class="num">Subtotal</th><th></th></tr></thead>
+                <thead><tr><th>Peça</th><th>Ambiente</th><th>Pedra</th><th class="num">Larg. cm</th><th class="num">Prof. cm</th><th class="num">m²</th><th class="num">R$/m²</th><th class="num">Subtotal</th><th></th></tr></thead>
                 <tbody id="itens-peca"></tbody>
               </table></div>
             </div>
@@ -443,7 +455,14 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
 
         <!-- CONFIGURAÇÕES -->
         <section id="sec-configuracoes" class="secao" hidden>
-          <form id="configForm" class="config-form">
+          <div class="abas" role="tablist" aria-label="Configurações">
+            <button type="button" role="tab" data-aba="empresa" aria-selected="true">Empresa</button>
+            <button type="button" role="tab" data-aba="pagamento" aria-selected="false">Condições de pagamento</button>
+            <button type="button" role="tab" data-aba="ambientes" aria-selected="false">Ambientes</button>
+            <button type="button" role="tab" data-aba="demo" aria-selected="false">Dados demo</button>
+          </div>
+
+          <form id="configForm" class="config-form" data-painel="empresa">
             <div class="form-grade">
               <div class="grupo"><label for="cNome">Empresa</label><input id="cNome" class="campo" required /></div>
               <div class="grupo"><label for="cCidade">Cidade</label><input id="cCidade" class="campo" required /></div>
@@ -452,10 +471,44 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
               <div class="grupo largo"><label for="cEndereco">Endereço</label><input id="cEndereco" class="campo" /></div>
               <div class="grupo"><label for="cPrazo">Prazo padrão (dias úteis)</label><input id="cPrazo" class="campo" type="number" min="0" step="1" /></div>
               <div class="grupo"><label for="cValidade">Validade padrão (dias)</label><input id="cValidade" class="campo" type="number" min="0" step="1" /></div>
-              <div class="grupo largo"><label for="cPagamento">Condições de pagamento padrão</label><input id="cPagamento" class="campo" /></div>
+              <div class="grupo largo"><label for="cPagamento">Condição de pagamento padrão</label><select id="cPagamento" class="campo"></select></div>
             </div>
             <div><button type="submit" class="btn btn-principal">Salvar</button></div>
           </form>
+
+          <div class="cadastro" data-painel="pagamento" hidden>
+            <div class="ferramentas">
+              <span class="espaco"></span>
+              <button type="button" id="novaCondicaoBtn" class="btn btn-principal">Nova condição</button>
+            </div>
+            <div class="tabela-wrap">
+              <table class="tabela">
+                <thead><tr><th>Condição</th><th class="num">Sinal</th><th class="num">Parcelas do saldo</th><th class="num">Desconto</th><th>Situação</th></tr></thead>
+                <tbody id="condTabela"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="cadastro" data-painel="ambientes" hidden>
+            <div class="ferramentas">
+              <span class="espaco"></span>
+              <button type="button" id="novoAmbienteBtn" class="btn btn-principal">Novo ambiente</button>
+            </div>
+            <div class="tabela-wrap">
+              <table class="tabela">
+                <thead><tr><th>Ambiente</th><th>Situação</th></tr></thead>
+                <tbody id="ambTabela"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="cadastro" data-painel="demo" hidden>
+            <dl class="demo-contagem" id="demoContagem"></dl>
+            <div class="demo-acoes">
+              <button type="button" id="carregarDemoBtn" class="btn btn-principal">Carregar dados demo</button>
+              <button type="button" id="limparDemoBtn" class="btn btn-perigo">Limpar dados demo</button>
+            </div>
+          </div>
         </section>
       </main>
     </div>
@@ -576,6 +629,54 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     </aside>
   </div>
 
+  <div id="condFundo" class="gaveta-fundo" hidden>
+    <aside class="gaveta" role="dialog" aria-modal="true" aria-labelledby="condTitulo">
+      <div class="gaveta-topo">
+        <h2 id="condTitulo">Condição de pagamento</h2>
+        <button type="button" class="btn-icone" id="condFechar" aria-label="Fechar"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+      </div>
+      <div class="gaveta-corpo">
+        <div class="form-grade">
+          <div class="grupo largo"><label for="tNome">Condição</label><input id="tNome" class="campo" /></div>
+          <div class="grupo"><label for="tSinal">Sinal (%)</label><input id="tSinal" class="campo" type="number" min="0" max="100" step="0.01" /></div>
+          <div class="grupo"><label for="tParcelas">Parcelas do saldo</label><input id="tParcelas" class="campo" type="number" min="1" step="1" /></div>
+          <div class="grupo"><label for="tDesconto">Desconto (%)</label><input id="tDesconto" class="campo" type="number" min="0" max="100" step="0.01" /></div>
+          <div class="grupo"><label for="tAtivo">Situação</label>
+            <select id="tAtivo" class="campo"><option value="true">Ativa</option><option value="false">Inativa</option></select>
+          </div>
+          <div class="grupo largo"><label for="tObs">Observações</label><textarea id="tObs" class="campo"></textarea></div>
+        </div>
+      </div>
+      <div class="gaveta-pe">
+        <button type="button" id="condExcluir" class="btn btn-perigo" hidden>Excluir</button>
+        <span class="espaco"></span>
+        <button type="button" id="condSalvar" class="btn btn-principal">Salvar</button>
+      </div>
+    </aside>
+  </div>
+
+  <div id="ambFundo" class="gaveta-fundo" hidden>
+    <aside class="gaveta" role="dialog" aria-modal="true" aria-labelledby="ambTitulo">
+      <div class="gaveta-topo">
+        <h2 id="ambTitulo">Ambiente</h2>
+        <button type="button" class="btn-icone" id="ambFechar" aria-label="Fechar"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+      </div>
+      <div class="gaveta-corpo">
+        <div class="form-grade">
+          <div class="grupo"><label for="aNome">Ambiente</label><input id="aNome" class="campo" /></div>
+          <div class="grupo"><label for="aAtivo">Situação</label>
+            <select id="aAtivo" class="campo"><option value="true">Ativo</option><option value="false">Inativo</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="gaveta-pe">
+        <button type="button" id="ambExcluir" class="btn btn-perigo" hidden>Excluir</button>
+        <span class="espaco"></span>
+        <button type="button" id="ambSalvar" class="btn btn-principal">Salvar</button>
+      </div>
+    </aside>
+  </div>
+
   <div id="aviso" class="aviso" role="status" hidden></div>
 
   <script>
@@ -609,7 +710,12 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       customers: [],
       products: [],
       quotes: [],
+      paymentTerms: [],
+      environments: [],
       secao: "funil",
+      abaConfig: "empresa",
+      paymentTermId: null,
+      environmentId: null, 
       funilView: "kanban",
       leadId: null,
       customerId: null,
@@ -624,6 +730,8 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     const num = (v, casas = 2) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: casas });
     const round2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
     const etapaLabel = (k) => (ETAPAS.find((e) => e.key === k) || {}).label || k;
+    const demoTag = (r) => (r && r.is_demo ? '<span class="demo">Demo</span>' : "");
+    const pct = (v) => num(v, 2) + "%";
 
     function hojeISO() {
       const d = new Date();
@@ -799,7 +907,17 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     });
 
     async function carregarTudo() {
-      await Promise.all([carregarLeads(), carregarClientes(), carregarProdutos(), carregarCotacoes()]);
+      await Promise.all([carregarLeads(), carregarClientes(), carregarProdutos(), carregarCotacoes(), carregarCondicoes(), carregarAmbientes()]);
+    }
+    async function carregarCondicoes() {
+      const { data, error } = await sb.from("payment_terms").select("*").eq("client_id", state.client.id).order("created_at");
+      if (error) return falha("Erro ao carregar condições de pagamento", error);
+      state.paymentTerms = data || [];
+    }
+    async function carregarAmbientes() {
+      const { data, error } = await sb.from("environments").select("*").eq("client_id", state.client.id).order("created_at");
+      if (error) return falha("Erro ao carregar ambientes", error);
+      state.environments = data || [];
     }
     async function carregarLeads() {
       const { data, error } = await sb.from("leads").select("*").eq("client_id", state.client.id).order("created_at", { ascending: false });
@@ -889,7 +1007,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
               : '<div class="cartao-meta">Retorno · ' + dataBR(l.next_step_date) + "</div>";
           }
           return '<article class="cartao-lead" draggable="true" tabindex="0" data-id="' + esc(l.id) + '">' +
-            '<div class="cartao-linha"><span class="cartao-nome">' + esc(l.nome) + "</span>" + waLink(l.whatsapp, msgEtapa(l)) + "</div>" +
+            '<div class="cartao-linha"><span class="cartao-nome">' + esc(l.nome) + demoTag(l) + "</span>" + waLink(l.whatsapp, msgEtapa(l)) + "</div>" +
             (meta ? '<div class="cartao-meta">' + esc(meta) + "</div>" : "") +
             retorno +
             (Number(l.valor) > 0 ? '<div class="cartao-valor">' + brl(l.valor) + "</div>" : "") +
@@ -947,7 +1065,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         return;
       }
       tb.innerHTML = lista.map((l) => '<tr data-id="' + esc(l.id) + '" tabindex="0">' +
-        '<td data-rotulo="Nome" class="nome">' + esc(l.nome) + "</td>" +
+        '<td data-rotulo="Nome" class="nome">' + esc(l.nome) + demoTag(l) + "</td>" +
         '<td data-rotulo="Projeto">' + esc(l.projeto || "—") + "</td>" +
         '<td data-rotulo="Bairro">' + esc(l.bairro || "—") + "</td>" +
         '<td data-rotulo="Etapa">' + esc(etapaLabel(l.status)) + "</td>" +
@@ -1098,7 +1216,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       tb.innerHTML = lista.map((c) => '<tr data-id="' + esc(c.id) + '" tabindex="0">' +
         '<td data-rotulo="Nº">' + c.quote_number + "</td>" +
         '<td data-rotulo="Cliente" class="nome">' + esc(nomeDaCotacao(c)) + "</td>" +
-        '<td data-rotulo="Título">' + esc(c.title) + "</td>" +
+        '<td data-rotulo="Título">' + esc(c.title) + demoTag(c) + "</td>" +
         '<td data-rotulo="Status">' + esc(STATUS_COT[c.status] || c.status) + "</td>" +
         '<td data-rotulo="Validade">' + dataBR(c.valid_until) + "</td>" +
         '<td data-rotulo="Total" class="num">' + brl(c.total) + "</td></tr>").join("");
@@ -1109,7 +1227,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     $("novaCotacaoBtn").addEventListener("click", () => abrirCotacao(null));
 
     function novoItem(tipo) {
-      return { key: Math.random().toString(36).slice(2), product_id: null, item_type: tipo, description: "", width_cm: "", depth_cm: "", quantity: tipo === "peca" ? "" : 1, unit: UNIDADE_DO_TIPO[tipo], unit_price: 0, manualQtd: false };
+      return { key: Math.random().toString(36).slice(2), product_id: null, environment_id: null, item_type: tipo, description: "", width_cm: "", depth_cm: "", quantity: tipo === "peca" ? "" : 1, unit: UNIDADE_DO_TIPO[tipo], unit_price: 0, manualQtd: false };
     }
 
     async function abrirCotacao(id, opts = {}) {
@@ -1137,9 +1255,17 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
           quote_number: null, title: lead ? (lead.projeto || "Orçamento") : "", status: "rascunho",
           valid_until: somaDias(c.default_validity_days ?? 10),
           lead_time_days: c.default_lead_time_days ?? 15,
-          payment_terms: c.default_payment_terms || "50% na aprovação / 50% na entrega",
+          payment_terms: null,
+          payment_term_id: null,
           discount: 0, total: 0, notes: "", itens: []
         };
+        const padrao = condicaoPadrao();
+        if (padrao) {
+          quote.payment_term_id = padrao.id;
+          quote.payment_terms = padrao.name;
+        } else {
+          quote.payment_terms = c.default_payment_terms || null;
+        }
         if (lead && lead.material) {
           const p = state.products.find((x) => x.category === "pedra" && x.name.toLowerCase() === String(lead.material).toLowerCase());
           const it = novoItem("peca");
@@ -1168,12 +1294,57 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       $("qStatus").value = q.status || "rascunho";
       $("qValidade").value = q.valid_until || "";
       $("qPrazo").value = q.lead_time_days ?? "";
-      $("qPagamento").value = q.payment_terms || "";
+      preencherCondicoes(q);
       $("qObs").value = q.notes || "";
       $("qDesconto").value = Number(q.discount) > 0 ? Number(q.discount) : "";
       $("excluirCotacao").hidden = !q.id;
       $("tituloSecao").textContent = q.id ? "Cotação nº " + q.quote_number : "Nova cotação";
       renderItens();
+    }
+
+    const condicaoPorId = (id) => state.paymentTerms.find((t) => t.id === id) || null;
+    const ambientePorId = (id) => state.environments.find((a) => a.id === id) || null;
+    function condicaoPadrao() {
+      const t = condicaoPorId(state.client && state.client.payment_term_id);
+      if (t && t.active) return t;
+      return state.paymentTerms.find((x) => x.active) || null;
+    }
+    function resumoCondicao(t) {
+      if (!t) return "";
+      const partes = ["Sinal " + pct(t.deposit_pct), Number(t.installments) + "x"];
+      if (Number(t.discount_pct) > 0) partes.push("desconto " + pct(t.discount_pct));
+      return partes.join(" · ");
+    }
+    function preencherCondicoes(q) {
+      const sel = $("qPagamento");
+      const atual = q.payment_term_id || "";
+      let html = '<option value="">' + (!atual && q.payment_terms ? esc(q.payment_terms) : "—") + "</option>";
+      html += state.paymentTerms.filter((t) => t.active || t.id === atual).map((t) =>
+        '<option value="' + esc(t.id) + '"' + (t.id === atual ? " selected" : "") + ">" + esc(t.name) + (t.active ? "" : " (inativa)") + "</option>").join("");
+      sel.innerHTML = html;
+      sel.value = atual;
+      $("qPagamentoResumo").textContent = resumoCondicao(condicaoPorId(atual));
+    }
+    $("qPagamento").addEventListener("change", () => {
+      if (!state.quote) return;
+      const t = condicaoPorId($("qPagamento").value);
+      state.quote.payment_term_id = t ? t.id : null;
+      if (t) {
+        state.quote.payment_terms = t.name;
+        const sub = round2(state.quote.itens.reduce((a, it) => a + subtotalItem(it), 0));
+        const desc = round2(sub * Number(t.discount_pct || 0) / 100);
+        $("qDesconto").value = desc > 0 ? desc : "";
+      } else if ($("qPagamento").options[0].textContent === "—") {
+        state.quote.payment_terms = null;
+      }
+      $("qPagamentoResumo").textContent = resumoCondicao(t);
+      calcularTotais();
+      atualizarEnvio();
+    });
+
+    function opcoesAmbiente(selecionado) {
+      const lista = state.environments.filter((a) => a.active || a.id === selecionado);
+      return '<option value="">—</option>' + lista.map((a) => '<option value="' + esc(a.id) + '"' + (a.id === selecionado ? " selected" : "") + ">" + esc(a.name) + "</option>").join("");
     }
 
     function opcoesProduto(tipo, selecionado) {
@@ -1199,7 +1370,8 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
           const sub = '<td class="num" data-sub="' + k + '">' + brl(subtotalItem(it)) + "</td>";
           const del = '<td><button type="button" class="btn-icone" data-del="' + k + '" aria-label="Remover item" title="Remover item"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></td>';
           if (tipo === "peca") {
-            return "<tr>" + desc + prod +
+            const amb = '<td><select class="campo amb" data-k="' + k + '" data-f="environment_id" aria-label="Ambiente">' + opcoesAmbiente(it.environment_id) + "</select></td>";
+            return "<tr>" + desc + amb + prod +
               '<td class="num"><input class="campo n" type="number" min="0" step="0.1" data-k="' + k + '" data-f="width_cm" value="' + esc(it.width_cm) + '" aria-label="Largura em cm" /></td>' +
               '<td class="num"><input class="campo n" type="number" min="0" step="0.1" data-k="' + k + '" data-f="depth_cm" value="' + esc(it.depth_cm) + '" aria-label="Profundidade em cm" /></td>' +
               qtd + preco + sub + del + "</tr>";
@@ -1257,6 +1429,9 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       } else if (el.dataset.f === "unit") {
         it.unit = el.value;
         atualizarEnvio();
+      } else if (el.dataset.f === "environment_id") {
+        it.environment_id = el.value || null;
+        atualizarEnvio();
       }
     });
     $("cotacaoEditor").addEventListener("click", (e) => {
@@ -1283,7 +1458,10 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       q.status = $("qStatus").value;
       q.valid_until = $("qValidade").value || null;
       q.lead_time_days = $("qPrazo").value === "" ? null : Number($("qPrazo").value);
-      q.payment_terms = $("qPagamento").value.trim() || null;
+      const termo = condicaoPorId($("qPagamento").value);
+      q.payment_term_id = termo ? termo.id : null;
+      if (termo) q.payment_terms = termo.name;
+      else if ($("qPagamento").options.length && $("qPagamento").options[0].textContent === "—") q.payment_terms = null;
       q.notes = $("qObs").value.trim() || null;
       q.discount = Number($("qDesconto").value || 0);
     }
@@ -1328,6 +1506,8 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       };
       bloco("peca", "Peças", (it) => {
         const partes = [];
+        const amb = ambientePorId(it.environment_id);
+        if (amb) partes.push(amb.name);
         if (it.description) partes.push(it.description);
         if (nomeProduto(it.product_id)) partes.push(nomeProduto(it.product_id));
         if (Number(it.width_cm) > 0 && Number(it.depth_cm) > 0) partes.push(num(it.width_cm, 1) + " × " + num(it.depth_cm, 1) + " cm");
@@ -1389,6 +1569,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       const payload = {
         lead_id: q.lead_id, customer_id: q.customer_id, title: q.title, status: q.status,
         valid_until: q.valid_until, lead_time_days: q.lead_time_days, payment_terms: q.payment_terms,
+        payment_term_id: q.payment_term_id || null,
         discount: t.desc, total: t.total, notes: q.notes
       };
       let id = q.id;
@@ -1409,6 +1590,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         const rows = itens.map((it, i) => ({
           quote_id: id,
           product_id: it.product_id || null,
+          environment_id: it.item_type === "peca" ? (it.environment_id || null) : null,
           item_type: it.item_type,
           description: (it.description || "").trim() || nomeProduto(it.product_id) || "Item",
           width_cm: it.width_cm === "" || it.width_cm === null || it.width_cm === undefined ? null : Number(it.width_cm),
@@ -1469,7 +1651,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         const nl = state.leads.filter((l) => l.customer_id === c.id).length;
         const nq = state.quotes.filter((x) => x.customer_id === c.id).length;
         return '<tr data-id="' + esc(c.id) + '" tabindex="0">' +
-          '<td data-rotulo="Nome" class="nome">' + esc(c.name) + "</td>" +
+          '<td data-rotulo="Nome" class="nome">' + esc(c.name) + demoTag(c) + "</td>" +
           '<td data-rotulo="WhatsApp">' + esc(c.whatsapp || "—") + "</td>" +
           '<td data-rotulo="Bairro">' + esc(c.neighborhood || "—") + "</td>" +
           '<td data-rotulo="Leads" class="num">' + nl + "</td>" +
@@ -1549,7 +1731,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       const tb = $("prodTabela");
       if (!lista.length) { tb.innerHTML = '<tr><td class="vazio" colspan="5">Nenhum item.</td></tr>'; return; }
       tb.innerHTML = lista.map((p) => '<tr data-id="' + esc(p.id) + '" tabindex="0"' + (p.active ? "" : ' class="inativo"') + ">" +
-        '<td data-rotulo="Item" class="nome">' + esc(p.name) + "</td>" +
+        '<td data-rotulo="Item" class="nome">' + esc(p.name) + demoTag(p) + "</td>" +
         '<td data-rotulo="Categoria">' + esc(CATEGORIAS[p.category] || p.category) + "</td>" +
         '<td data-rotulo="Unidade">' + esc(UNIDADES[p.unit] || p.unit) + "</td>" +
         '<td data-rotulo="Preço" class="num">' + brl(p.unit_price) + "</td>" +
@@ -1606,6 +1788,17 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     });
 
     // ── Configurações ──
+    const ABAS_CONFIG = ["empresa", "pagamento", "ambientes", "demo"];
+    function mostrarAbaConfig(aba) {
+      state.abaConfig = ABAS_CONFIG.includes(aba) ? aba : "empresa";
+      document.querySelectorAll("#sec-configuracoes .abas button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === state.abaConfig)));
+      document.querySelectorAll("#sec-configuracoes [data-painel]").forEach((p) => { p.hidden = p.dataset.painel !== state.abaConfig; });
+    }
+    document.querySelectorAll("#sec-configuracoes .abas button").forEach((b) => b.addEventListener("click", () => {
+      mostrarAbaConfig(b.dataset.aba);
+      if (b.dataset.aba === "demo") atualizarContagemDemo();
+    }));
+
     function renderConfiguracoes() {
       const c = state.client;
       $("cNome").value = c.name || "";
@@ -1615,10 +1808,18 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       $("cEndereco").value = c.address || "";
       $("cPrazo").value = c.default_lead_time_days ?? "";
       $("cValidade").value = c.default_validity_days ?? "";
-      $("cPagamento").value = c.default_payment_terms || "";
+      const atual = c.payment_term_id || "";
+      $("cPagamento").innerHTML = '<option value="">' + (!atual && c.default_payment_terms ? esc(c.default_payment_terms) : "—") + "</option>" +
+        state.paymentTerms.filter((t) => t.active || t.id === atual).map((t) => '<option value="' + esc(t.id) + '">' + esc(t.name) + (t.active ? "" : " (inativa)") + "</option>").join("");
+      $("cPagamento").value = atual;
+      renderCondicoes();
+      renderAmbientes();
+      mostrarAbaConfig(state.abaConfig);
+      if (state.abaConfig === "demo") atualizarContagemDemo();
     }
     $("configForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const termo = condicaoPorId($("cPagamento").value);
       const payload = {
         name: $("cNome").value.trim(),
         city: $("cCidade").value.trim(),
@@ -1627,8 +1828,9 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         address: $("cEndereco").value.trim() || null,
         default_lead_time_days: $("cPrazo").value === "" ? null : Number($("cPrazo").value),
         default_validity_days: $("cValidade").value === "" ? null : Number($("cValidade").value),
-        default_payment_terms: $("cPagamento").value.trim() || null
+        payment_term_id: termo ? termo.id : null
       };
+      if (termo) payload.default_payment_terms = termo.name;
       if (!payload.name || !payload.city) { aviso("Informe empresa e cidade."); return; }
       const { data, error } = await sb.from("clients").update(payload).eq("id", state.client.id).select("*").single();
       if (error) return falha("Erro ao salvar configurações", error);
@@ -1637,11 +1839,162 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       aviso("Configurações salvas.");
     });
 
+    // ── Condições de pagamento ──
+    function renderCondicoes() {
+      const tb = $("condTabela");
+      if (!state.paymentTerms.length) { tb.innerHTML = '<tr><td class="vazio" colspan="5">Nenhuma condição de pagamento.</td></tr>'; return; }
+      tb.innerHTML = state.paymentTerms.map((t) => '<tr data-id="' + esc(t.id) + '" tabindex="0"' + (t.active ? "" : ' class="inativo"') + ">" +
+        '<td data-rotulo="Condição" class="nome">' + esc(t.name) + demoTag(t) + (state.client.payment_term_id === t.id ? '<span class="demo">Padrão</span>' : "") + "</td>" +
+        '<td data-rotulo="Sinal" class="num">' + pct(t.deposit_pct) + "</td>" +
+        '<td data-rotulo="Parcelas do saldo" class="num">' + Number(t.installments) + "</td>" +
+        '<td data-rotulo="Desconto" class="num">' + (Number(t.discount_pct) > 0 ? pct(t.discount_pct) : "—") + "</td>" +
+        '<td data-rotulo="Situação">' + (t.active ? "Ativa" : "Inativa") + "</td></tr>").join("");
+      ligarLinhas(tb, abrirCondicao);
+    }
+    function abrirCondicao(id) {
+      state.paymentTermId = id || null;
+      const t = id ? condicaoPorId(id) : null;
+      $("condTitulo").textContent = t ? t.name : "Nova condição";
+      $("tNome").value = t ? t.name : "";
+      $("tSinal").value = t ? Number(t.deposit_pct) : 50;
+      $("tParcelas").value = t ? Number(t.installments) : 1;
+      $("tDesconto").value = t ? Number(t.discount_pct) : 0;
+      $("tAtivo").value = t ? String(t.active) : "true";
+      $("tObs").value = t ? t.notes || "" : "";
+      $("condExcluir").hidden = !t;
+      $("condFundo").hidden = false;
+      $("tNome").focus();
+    }
+    function fecharCondicao() { $("condFundo").hidden = true; state.paymentTermId = null; }
+    $("novaCondicaoBtn").addEventListener("click", () => abrirCondicao(null));
+    $("condFechar").addEventListener("click", fecharCondicao);
+    $("condFundo").addEventListener("click", (e) => { if (e.target === $("condFundo")) fecharCondicao(); });
+    $("condSalvar").addEventListener("click", async () => {
+      const name = $("tNome").value.trim();
+      if (!name) { aviso("Informe a condição."); $("tNome").focus(); return; }
+      const sinal = Number($("tSinal").value || 0);
+      const parcelas = Number($("tParcelas").value || 1);
+      const desconto = Number($("tDesconto").value || 0);
+      if (sinal < 0 || sinal > 100 || desconto < 0 || desconto > 100) { aviso("Sinal e desconto devem ficar entre 0% e 100%."); return; }
+      if (!Number.isInteger(parcelas) || parcelas < 1) { aviso("Parcelas do saldo deve ser pelo menos 1."); return; }
+      const payload = { name, deposit_pct: sinal, installments: parcelas, discount_pct: desconto, active: $("tAtivo").value === "true", notes: $("tObs").value.trim() || null };
+      let error;
+      if (state.paymentTermId) ({ error } = await sb.from("payment_terms").update(payload).eq("id", state.paymentTermId));
+      else ({ error } = await sb.from("payment_terms").insert({ ...payload, client_id: state.client.id }));
+      if (error) return falha("Erro ao salvar condição", error);
+      fecharCondicao();
+      await carregarCondicoes();
+      renderConfiguracoes();
+      aviso("Condição salva.");
+    });
+    $("condExcluir").addEventListener("click", async () => {
+      if (!state.paymentTermId || !confirm("Excluir esta condição de pagamento?")) return;
+      const id = state.paymentTermId;
+      const { error } = await sb.from("payment_terms").delete().eq("id", id);
+      if (error) return falha("Erro ao excluir condição", error);
+      if (state.client.payment_term_id === id) state.client.payment_term_id = null;
+      fecharCondicao();
+      await Promise.all([carregarCondicoes(), carregarCotacoes()]);
+      renderConfiguracoes();
+    });
+
+    // ── Ambientes ──
+    function renderAmbientes() {
+      const tb = $("ambTabela");
+      if (!state.environments.length) { tb.innerHTML = '<tr><td class="vazio" colspan="2">Nenhum ambiente.</td></tr>'; return; }
+      tb.innerHTML = state.environments.map((a) => '<tr data-id="' + esc(a.id) + '" tabindex="0"' + (a.active ? "" : ' class="inativo"') + ">" +
+        '<td data-rotulo="Ambiente" class="nome">' + esc(a.name) + demoTag(a) + "</td>" +
+        '<td data-rotulo="Situação">' + (a.active ? "Ativo" : "Inativo") + "</td></tr>").join("");
+      ligarLinhas(tb, abrirAmbiente);
+    }
+    function abrirAmbiente(id) {
+      state.environmentId = id || null;
+      const a = id ? ambientePorId(id) : null;
+      $("ambTitulo").textContent = a ? a.name : "Novo ambiente";
+      $("aNome").value = a ? a.name : "";
+      $("aAtivo").value = a ? String(a.active) : "true";
+      $("ambExcluir").hidden = !a;
+      $("ambFundo").hidden = false;
+      $("aNome").focus();
+    }
+    function fecharAmbiente() { $("ambFundo").hidden = true; state.environmentId = null; }
+    $("novoAmbienteBtn").addEventListener("click", () => abrirAmbiente(null));
+    $("ambFechar").addEventListener("click", fecharAmbiente);
+    $("ambFundo").addEventListener("click", (e) => { if (e.target === $("ambFundo")) fecharAmbiente(); });
+    $("ambSalvar").addEventListener("click", async () => {
+      const name = $("aNome").value.trim();
+      if (!name) { aviso("Informe o ambiente."); $("aNome").focus(); return; }
+      const payload = { name, active: $("aAtivo").value === "true" };
+      let error;
+      if (state.environmentId) ({ error } = await sb.from("environments").update(payload).eq("id", state.environmentId));
+      else ({ error } = await sb.from("environments").insert({ ...payload, client_id: state.client.id }));
+      if (error) return falha("Erro ao salvar ambiente", error);
+      fecharAmbiente();
+      await carregarAmbientes();
+      renderConfiguracoes();
+      aviso("Ambiente salvo.");
+    });
+    $("ambExcluir").addEventListener("click", async () => {
+      if (!state.environmentId || !confirm("Excluir este ambiente?")) return;
+      const { error } = await sb.from("environments").delete().eq("id", state.environmentId);
+      if (error) return falha("Erro ao excluir ambiente", error);
+      fecharAmbiente();
+      await carregarAmbientes();
+      renderConfiguracoes();
+    });
+
+    // ── Dados demo ──
+    function atualizarContagemDemo() {
+      const itens = [
+        ["Leads", state.leads.filter((l) => l.is_demo).length],
+        ["Clientes", state.customers.filter((c) => c.is_demo).length],
+        ["Cotações", state.quotes.filter((x) => x.is_demo).length],
+        ["Itens de catálogo", state.products.filter((p) => p.is_demo).length],
+        ["Condições de pagamento", state.paymentTerms.filter((t) => t.is_demo).length],
+        ["Ambientes", state.environments.filter((a) => a.is_demo).length]
+      ];
+      $("demoContagem").innerHTML = itens.map(([r, n]) => "<div><dt>" + r + "</dt><dd>" + n + "</dd></div>").join("");
+    }
+    async function recarregarAposDemo() {
+      fecharCotacao();
+      const { data } = await sb.from("clients").select("*").order("name");
+      if (data) {
+        state.clients = data;
+        state.client = data.find((c) => c.id === state.client.id) || data[0] || state.client;
+      }
+      await carregarTudo();
+      renderSecao();
+    }
+    $("carregarDemoBtn").addEventListener("click", async () => {
+      const btn = $("carregarDemoBtn");
+      btn.disabled = true;
+      const { data, error } = await sb.rpc("seed_demo_data", { p_client_id: state.client.id });
+      btn.disabled = false;
+      if (error) return falha("Erro ao carregar dados demo", error);
+      await recarregarAposDemo();
+      const d = data || {};
+      aviso("Dados demo carregados: " + (d.customers || 0) + " clientes, " + (d.leads || 0) + " leads, " + (d.quotes || 0) + " cotações.");
+    });
+    $("limparDemoBtn").addEventListener("click", async () => {
+      if (!confirm("Limpar todos os dados demo? Os cadastros reais não serão alterados.")) return;
+      const btn = $("limparDemoBtn");
+      btn.disabled = true;
+      const { data, error } = await sb.rpc("clear_demo_data", { p_client_id: state.client.id });
+      btn.disabled = false;
+      if (error) return falha("Erro ao limpar dados demo", error);
+      await recarregarAposDemo();
+      const d = data || {};
+      const total = ["quotes", "leads", "customers", "products", "payment_terms", "environments"].reduce((a, k) => a + Number(d[k] || 0), 0);
+      aviso(total ? "Dados demo removidos." : "Não havia dados demo.");
+    });
+
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       if (!$("leadFundo").hidden) fecharLead();
       else if (!$("cliFundo").hidden) fecharCliente();
       else if (!$("prodFundo").hidden) fecharProduto();
+      else if (!$("condFundo").hidden) fecharCondicao();
+      else if (!$("ambFundo").hidden) fecharAmbiente();
       else if (document.documentElement.hasAttribute("data-lateral-aberta")) fecharMenuMovel();
     });
 
