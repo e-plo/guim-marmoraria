@@ -730,7 +730,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
     const num = (v, casas = 2) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: casas });
     const round2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
     const etapaLabel = (k) => (ETAPAS.find((e) => e.key === k) || {}).label || k;
-    const demoTag = (r) => (r && r.is_demo ? '<span class="demo">Demo</span>' : "");
+    const demoTag = (r) => (r && r.is_demo && !/\(Demo\)/.test(String(r.name ?? r.nome ?? r.title ?? "")) ? '<span class="demo">Demo</span>' : "");
     const pct = (v) => num(v, 2) + "%";
 
     function hojeISO() {
