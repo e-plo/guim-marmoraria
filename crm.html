@@ -1776,7 +1776,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       linhas.push("Cotação" + (q.quote_number ? " nº " + q.quote_number : "") + (q.title ? " — " + q.title : ""));
       if (nome) linhas.push("Cliente: " + nome);
       const bloco = (tipo, titulo, fmt) => {
-        const itens = q.itens.filter((it) => it.item_type === tipo);
+        const itens = q.itens.filter((it) => it.item_type === tipo && ((it.description || "").trim() || it.product_id || Number(it.quantity) > 0));
         if (!itens.length) return;
         linhas.push("");
         linhas.push("*" + titulo + "*");
