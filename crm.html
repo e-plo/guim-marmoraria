@@ -1328,11 +1328,18 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
         $("authError").hidden = false;
       }
     });
+    function limparLogin() {
+      $("loginEmail").value = "";
+      $("loginPassword").value = "";
+      $("authError").textContent = "";
+      $("authError").hidden = true;
+    }
     async function sair() {
       if (state.demoMode) { sairDemo(); return; }
       await sb.auth.signOut();
       state.clients = [];
       state.client = null;
+      limparLogin();
     }
     $("signOutBtn").addEventListener("click", sair);
     $("noClientSignOut").addEventListener("click", sair);
@@ -2853,6 +2860,7 @@ table.tabela { width: 100%; border-collapse: collapse; text-align: start; overfl
       real.auth.getSession().then(({ data }) => iniciarSessao(data.session));
     }
     function sairDemo() {
+      limparLogin();
       state.demoMode = false;
       demoDb = null;
       state.session = null;
