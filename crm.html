@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Orçamentos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --stone: #f6f4f0;
+      --card: #ffffff;
+      --charcoal: #161513;
+      --ink: #22201d;
+      --muted: #6b665e;
+      --hairline: rgba(22, 21, 19, 0.12);
+      --bronze: #9e7b4f;
+      --bronze-dark: #82633d;
+      --danger: #a63d2f;
+      --danger-bg: rgba(166, 61, 47, 0.08);
+      --wa: #1f7a4c;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--sans);
+      background: var(--stone);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    /* Auth */
+    .auth-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      padding: 36px 32px;
+    }
+    .auth-title {
+      font-family: var(--serif);
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      letter-spacing: 0.02em;
+      margin-bottom: 24px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--bronze);
+    }
+    .field textarea { resize: vertical; min-height: 68px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      color: var(--charcoal);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn:hover { border-color: var(--charcoal); }
+    .btn-primary {
+      background: var(--charcoal);
+      border-color: var(--charcoal);
+      color: var(--stone);
+    }
+    .btn-primary:hover {
+      background: var(--bronze-dark);
+      border-color: var(--bronze-dark);
+    }
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(166, 61, 47, 0.25);
+    }
+    .btn-danger:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+    .btn-full { width: 100%; padding: 11px 16px; }
+
+    .auth-error {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--danger);
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 244, 240, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--hairline);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      letter-spacing: 0.03em;
+    }
+    .client-select {
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+    }
+    .segmented button {
+      border: 0;
+      background: transparent;
+      padding: 6px 13px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .segmented button.active {
+      background: var(--charcoal);
+      color: var(--stone);
+    }
+    .commission-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .commission-box input {
+      width: 58px;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      padding: 5px 7px;
+      text-align: right;
+      font-weight: 500;
+      color: var(--charcoal);
+    }
+    .commission-box input:focus {
+      outline: none;
+      border-color: var(--bronze);
+    }
+
+    /* Summary strip */
+    .summary-bar {
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--stone);
+    }
+    .summary-item strong {
+      color: var(--charcoal);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+    .summary-item.bronze strong { color: var(--bronze-dark); }
+    .summary-item.danger strong { color: var(--danger); }
+
+    /* Main */
+    main {
+      padding: 20px 24px 40px;
+    }
+
+    /* Kanban */
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(230px, 1fr));
+      gap: 14px;
+      overflow-x: auto;
+      align-items: start;
+      padding-bottom: 12px;
+    }
+    .column {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--hairline);
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .column.drag-over {
+      background: rgba(158, 123, 79, 0.08);
+      border-color: var(--bronze);
+    }
+    .col-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+    }
+    .col-title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--charcoal);
+    }
+    .col-count {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 5px;
+      font-weight: 400;
+    }
+    .col-sum {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--bronze-dark);
+      white-space: nowrap;
+    }
+    .col-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .lead-card {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .lead-card:hover { border-color: var(--bronze); }
+    .lead-card.dragging { opacity: 0.45; }
+    .lead-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .lead-name {
+      font-weight: 600;
+      color: var(--charcoal);
+      font-size: 13.5px;
+      line-height: 1.3;
+    }
+    .lead-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .lead-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lead-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--charcoal);
+    }
+    .lead-value.empty {
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .overdue-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--danger);
+      background: var(--danger-bg);
+      padding: 2px 6px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .due-tag {
+      font-size: 11px;
+      color: var(--muted);
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .wa-btn {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      color: var(--wa);
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .wa-btn:hover {
+      background: var(--wa);
+      border-color: var(--wa);
+      color: #ffffff;
+    }
+    .wa-icon { width: 15px; height: 15px; display: block; }
+
+    /* Table View */
+    .table-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .table-filters {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .table-filters input, .table-filters select {
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      padding: 8px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    .table-filters input { width: 260px; max-width: 100%; }
+    .table-filters input:focus, .table-filters select:focus { border-color: var(--bronze); }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    th {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(246, 244, 240, 0.5);
+    }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: rgba(246, 244, 240, 0.6); }
+    tbody tr:last-child td { border-bottom: 0; }
+    .td-overdue { color: var(--danger); font-weight: 600; }
+    .table-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(246, 244, 240, 0.45);
+    }
+    .table-footer strong { color: var(--charcoal); }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 21, 19, 0.36);
+      z-index: 50;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer {
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      background: var(--card);
+      border-left: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .drawer-head h2 {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      line-height: 1.15;
+    }
+    .drawer-close {
+      border: 0;
+      background: transparent;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--muted);
+      padding: 4px 6px;
+    }
+    .drawer-close:hover { color: var(--charcoal); }
+    .drawer-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .drawer-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--hairline);
+    }
+    .drawer-section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .wa-templates {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .wa-tpl-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border: 1px solid var(--hairline);
+      background: var(--stone);
+      font-size: 13px;
+      color: var(--charcoal);
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .wa-tpl-btn:hover {
+      border-color: var(--wa);
+      background: var(--card);
+    }
+    .wa-tpl-btn.recommended {
+      border-color: var(--bronze);
+      background: var(--card);
+    }
+    .wa-tpl-btn .wa-icon { color: var(--wa); flex-shrink: 0; }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .note-item {
+      background: var(--stone);
+      border: 1px solid var(--hairline);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .note-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .note-form {
+      display: flex;
+      gap: 8px;
+    }
+    .note-form input {
+      flex: 1;
+      border: 1px solid var(--hairline);
+      padding: 8px 10px;
+      outline: none;
+    }
+    .note-form input:focus { border-color: var(--bronze); }
+
+    .drawer-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--charcoal);
+      color: var(--stone);
+      padding: 9px 16px;
+      font-size: 13px;
+      z-index: 80;
+    }
+    .empty-state {
+      max-width: 440px;
+      margin: 80px auto;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      padding: 28px;
+      text-align: center;
+    }
+    .empty-state h2 {
+      font-family: var(--serif);
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+    .empty-state p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .empty-state code {
+      display: block;
+      background: var(--stone);
+      padding: 8px;
+      font-size: 12px;
+      margin-bottom: 18px;
+      word-break: break-all;
+    }
+
+    @media (max-width: 720px) {
+      .topbar { padding: 12px 16px; }
+      .summary-bar { padding: 10px 16px; gap: 16px; }
+      main { padding: 14px 16px 32px; }
+      .row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth Screen -->
+  <section id="authView" class="auth-shell">
+    <form id="loginForm" class="auth-card">
+      <h1 class="auth-title">Painel de Orçamentos</h1>
+      <div class="field">
+        <label for="loginEmail">E-mail</label>
+        <input id="loginEmail" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="loginPassword">Senha</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" id="loginBtn" class="btn btn-primary btn-full">Entrar</button>
+        <button type="button" id="toggleAuthMode" style="margin-top:12px;width:100%;background:none;border:none;color:var(--muted);font-size:0.78rem;cursor:pointer;text-decoration:underline;">Primeiro acesso? Criar conta</button>
+      <p id="authError" class="auth-error" hidden></p>
+    </form>
+  </section>
+
+  <!-- No Client Assigned Screen -->
+  <section id="noClientView" class="empty-state" hidden>
+    <h2>Conta sem empresa vinculada</h2>
+    <p>Seu login foi autenticado, mas ainda não há empresa vinculada em <strong>client_members</strong> para este usuário:</p>
+    <code id="noClientUid"></code>
+    <button type="button" id="noClientSignOut" class="btn">Sair</button>
+  </section>
+
+  <!-- App Screen -->
+  <div id="appView" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <span id="brandTitle" class="brand">Painel</span>
+        <select id="clientSelect" class="client-select" hidden aria-label="Selecionar empresa"></select>
+        <div class="segmented" role="tablist" aria-label="Visualização">
+          <button type="button" id="tabKanban" class="active" role="tab" aria-selected="true">Kanban</button>
+          <button type="button" id="tabTable" role="tab" aria-selected="false">Tabela</button>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <label class="commission-box" for="commissionInput">
+          Comissão
+          <input id="commissionInput" type="number" min="0" max="100" step="0.5" />%
+        </label>
+        <button type="button" id="newLeadBtn" class="btn btn-primary">+ Novo</button>
+        <button type="button" id="signOutBtn" class="btn">Sair</button>
+      </div>
+    </header>
+
+    <div class="summary-bar" id="summaryBar"></div>
+
+    <main>
+      <section id="kanbanView" class="kanban"></section>
+
+      <section id="tableView" hidden>
+        <div class="table-controls">
+          <div class="table-filters">
+            <input id="searchInput" type="search" placeholder="Buscar por nome, bairro ou projeto..." />
+            <select id="stageFilter" aria-label="Filtrar etapa">
+              <option value="">Todas as etapas</option>
+              <option value="novo">Novo</option>
+              <option value="medicao">Medição</option>
+              <option value="orcado">Orçado</option>
+              <option value="fechado">Fechado</option>
+              <option value="perdido">Perdido</option>
+            </select>
+            <input id="monthFilter" type="month" aria-label="Filtrar mês" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Projeto</th>
+                <th>Bairro</th>
+                <th>Etapa</th>
+                <th>Retorno</th>
+                <th>Valor</th>
+                <th>WhatsApp</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          <div class="table-footer" id="tableFooter"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Side Record Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading">
+      <div class="drawer-head">
+        <h2 id="drawerHeading">Orçamento</h2>
+        <button type="button" id="drawerClose" class="drawer-close" aria-label="Fechar">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <form id="leadForm">
+          <div class="field">
+            <label for="fNome">Nome</label>
+            <input id="fNome" type="text" required />
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="fWhatsapp">WhatsApp</label>
+              <input id="fWhatsapp" type="tel" placeholder="(34) 99999-9999" />
+            </div>
+            <div class="field">
+              <label for="fBairro">Bairro</label>
+              <input id="fBairro" type="text" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="fProjeto">Projeto</label>
+              <input id="fProjeto" type="text" required />
+            </div>
+            <div class="field">
+              <label for="fMaterial">Material</label>
+              <input id="fMaterial" type="text" placeholder="Granito, Mármore, Quartzo" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="fValor">Valor (R$)</label>
+              <input id="fValor" type="number" min="0" step="0.01" placeholder="0,00" />
+            </div>
+            <div class="field">
+              <label for="fStatus">Etapa</label>
+              <select id="fStatus">
+                <option value="novo">Novo</option>
+                <option value="medicao">Medição</option>
+                <option value="orcado">Orçado</option>
+                <option value="fechado">Fechado</option>
+                <option value="perdido">Perdido</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="fNextStep">Próximo passo</label>
+              <input id="fNextStep" type="text" placeholder="Ex: Ligar para agendar medição" />
+            </div>
+            <div class="field">
+              <label for="fNextStepDate">Data de retorno</label>
+              <input id="fNextStepDate" type="date" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fObs">Observações</label>
+            <textarea id="fObs" rows="2"></textarea>
+          </div>
+        </form>
+
+        <div id="waSection" class="drawer-section" hidden>
+          <div class="drawer-section-title">Atalhos de WhatsApp</div>
+          <div id="waTemplates" class="wa-templates"></div>
+        </div>
+
+        <div id="notesSection" class="drawer-section" hidden>
+          <div class="drawer-section-title">Notas</div>
+          <div id="notesList" class="notes-list"></div>
+          <form id="noteForm" class="note-form">
+            <input id="noteInput" type="text" placeholder="Registrar nota..." required />
+            <button type="submit" class="btn">Salvar</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="drawer-foot">
+        <button type="button" id="deleteLeadBtn" class="btn btn-danger" hidden>Excluir</button>
+        <div style="margin-left:auto; display:flex; gap:8px;">
+          <button type="button" id="cancelDrawerBtn" class="btn">Cancelar</button>
+          <button type="button" id="saveLeadBtn" class="btn btn-primary">Salvar</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    const SUPABASE_URL = "https://hcgozkqjmvqpqvlkxbnl.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qosKG4KxBwEEpwYbA8VDvQ_WSPdwe7A";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const STAGES = [
+      { key: "novo", label: "Novo" },
+      { key: "medicao", label: "Medição" },
+      { key: "orcado", label: "Orçado" },
+      { key: "fechado", label: "Fechado" },
+      { key: "perdido", label: "Perdido" }
+    ];
+    const OPEN_STAGES = new Set(["novo", "medicao", "orcado"]);
+    const WA_SVG = '<svg class="wa-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .38.01.55.01.18.01.42-.07.65.5.24.58.82 2.01.89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>';
+
+    const state = {
+      session: null,
+      clients: [],
+      activeClient: null,
+      leads: [],
+      view: "kanban",
+      editingLeadId: null,
+      draggingLeadId: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function brl(val) {
+      return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + day;
+    }
+
+    function isOverdue(lead) {
+      return Boolean(lead.next_step_date && OPEN_STAGES.has(lead.status) && lead.next_step_date < todayISO());
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return "—";
+      const [y, m, d] = iso.split("-");
+      return d && m ? d + "/" + m : iso;
+    }
+
+    function formatDateTimeBR(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " +
+        d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function cleanPhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      return digits.startsWith("55") ? digits : "55" + digits;
+    }
+
+    function buildWaUrl(phone, text) {
+      const num = cleanPhone(phone);
+      const base = num ? "https://wa.me/" + num : "https://wa.me/";
+      return base + "?text=" + encodeURIComponent(text);
+    }
+
+    function stageLabel(key) {
+      const found = STAGES.find((s) => s.key === key);
+      return found ? found.label : key;
+    }
+
+    function stageMessage(lead, kind) {
+      const empresa = state.activeClient ? state.activeClient.name : "nossa equipe";
+      const nome = lead.nome || "tudo bem";
+      const proj = lead.projeto || "seu projeto";
+      if (kind === "medicao") {
+        return "Olá, " + nome + "! Aqui é da " + empresa + ". Podemos agendar a medição do seu projeto (" + proj + ")?";
+      }
+      if (kind === "orcamento") {
+        return "Olá, " + nome + "! Passando para saber o que achou do orçamento do seu projeto (" + proj + ") com a " + empresa + ".";
+      }
+      if (kind === "instalacao") {
+        return "Olá, " + nome + "! Tudo certo para confirmarmos a data de instalação do seu projeto (" + proj + ")?";
+      }
+      if (lead.status === "novo" || lead.status === "medicao") return stageMessage(lead, "medicao");
+      if (lead.status === "orcado") return stageMessage(lead, "orcamento");
+      if (lead.status === "fechado") return stageMessage(lead, "instalacao");
+      return "Olá, " + nome + "! Aqui é da " + empresa + ", sobre o orçamento de " + proj + ".";
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
+    }
+
+    // Auth flow
+    async function initSession(session) {
+      state.session = session;
+      if (!session) {
+        $("authView").hidden = false;
+        $("noClientView").hidden = true;
+        $("appView").hidden = true;
+        return;
+      }
+
+      const { data: clients, error } = await sb
+        .from("clients")
+        .select("id, slug, name, city, whatsapp, commission_pct")
+        .order("name");
+
+      if (error) {
+        showToast("Erro ao carregar empresas: " + error.message);
+        return;
+      }
+
+      state.clients = clients || [];
+      if (state.clients.length === 0) {
+        $("authView").hidden = true;
+        $("appView").hidden = true;
+        $("noClientUid").textContent = session.user.id;
+        $("noClientView").hidden = false;
+        return;
+      }
+
+      $("authView").hidden = true;
+      $("noClientView").hidden = true;
+      $("appView").hidden = false;
+
+      if (!state.activeClient || !state.clients.some((c) => c.id === state.activeClient.id)) {
+        state.activeClient = state.clients[0];
+      }
+      renderClientSelector();
+      await loadLeads();
+    }
+
+    function renderClientSelector() {
+      const sel = $("clientSelect");
+      const brand = $("brandTitle");
+      if (state.clients.length > 1) {
+        brand.hidden = true;
+        sel.hidden = false;
+        sel.innerHTML = state.clients
+          .map((c) => '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>")
+          .join("");
+        sel.value = state.activeClient.id;
+      } else {
+        sel.hidden = true;
+        brand.hidden = false;
+        brand.textContent = state.activeClient.name;
+      }
+      $("commissionInput").value = Number(state.activeClient.commission_pct || 0);
+    }
+
+    async function loadLeads() {
+      if (!state.activeClient) return;
+      const { data, error } = await sb
+        .from("leads")
+        .select("*")
+        .eq("client_id", state.activeClient.id)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        showToast("Erro ao carregar leads: " + error.message);
+        return;
+      }
+      state.leads = data || [];
+      render();
+    }
+
+    function render() {
+      renderSummary();
+      if (state.view === "kanban") {
+        $("kanbanView").hidden = false;
+        $("tableView").hidden = true;
+        renderKanban();
+      } else {
+        $("kanbanView").hidden = true;
+        $("tableView").hidden = false;
+        renderTable();
+      }
+    }
+
+    function renderSummary() {
+      const pct = Number(state.activeClient?.commission_pct || 0);
+      const closed = state.leads.filter((l) => l.status === "fechado");
+      const open = state.leads.filter((l) => OPEN_STAGES.has(l.status));
+      const overdue = state.leads.filter(isOverdue);
+      const closedSum = closed.reduce((acc, l) => acc + Number(l.valor || 0), 0);
+      const openSum = open.reduce((acc, l) => acc + Number(l.valor || 0), 0);
+      const comm = closedSum * (pct / 100);
+
+      let html =
+        '<div class="summary-item">Fechados<strong>' + brl(closedSum) + '</strong> (' + closed.length + ")</div>" +
+        '<div class="summary-item bronze">Comissão (' + pct + '%)<strong>' + brl(comm) + "</strong></div>" +
+        '<div class="summary-item">Em aberto<strong>' + brl(openSum) + "</strong> (" + open.length + ")</div>";
+      if (overdue.length > 0) {
+        html += '<div class="summary-item danger">Retorno atrasado<strong>' + overdue.length + "</strong></div>";
+      }
+      $("summaryBar").innerHTML = html;
+    }
+
+    function renderKanban() {
+      const container = $("kanbanView");
+      container.innerHTML = STAGES.map((stage) => {
+        const items = state.leads.filter((l) => l.status === stage.key);
+        const sum = items.reduce((acc, l) => acc + Number(l.valor || 0), 0);
+        const cards = items.map((lead) => {
+          const overdue = isOverdue(lead);
+          const dateBadge = overdue
+            ? '<div class="overdue-tag">Atrasado · ' + formatDateBR(lead.next_step_date) + "</div>"
+            : (lead.next_step_date && OPEN_STAGES.has(lead.status)
+              ? '<div class="due-tag">Retorno · ' + formatDateBR(lead.next_step_date) + "</div>"
+              : "");
+          const valNum = Number(lead.valor || 0);
+          const metaParts = [lead.projeto, lead.bairro].filter(Boolean).join(" · ");
+          const waUrl = buildWaUrl(lead.whatsapp, stageMessage(lead));
+          const waLink = lead.whatsapp
+            ? '<a class="wa-btn" href="' + esc(waUrl) + '" target="_blank" rel="noopener" title="Abrir WhatsApp" data-wa="1">' + WA_SVG + "</a>"
+            : "";
+
+          return (
+            '<article class="lead-card" draggable="true" data-id="' + esc(lead.id) + '">' +
+              dateBadge +
+              '<div class="lead-card-top">' +
+                '<div class="lead-name">' + esc(lead.nome) + "</div>" +
+                waLink +
+              "</div>" +
+              '<div class="lead-meta">' + esc(metaParts) + "</div>" +
+              '<div class="lead-card-foot">' +
+                '<span class="lead-value ' + (valNum > 0 ? "" : "empty") + '">' + (valNum > 0 ? brl(valNum) : "Sem valor") + "</span>" +
+              "</div>" +
+            "</article>"
+          );
+        }).join("");
+
+        return (
+          '<div class="column" data-stage="' + stage.key + '">' +
+            '<div class="col-head">' +
+              '<div><span class="col-title">' + stage.label + '</span><span class="col-count">' + items.length + "</span></div>" +
+              '<span class="col-sum">' + brl(sum) + "</span>" +
+            "</div>" +
+            '<div class="col-body">' + cards + "</div>" +
+          "</div>"
+        );
+      }).join("");
+
+      container.querySelectorAll(".lead-card").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("[data-wa]")) return;
+          openDrawer(card.dataset.id);
+        });
+        card.addEventListener("dragstart", () => {
+          state.draggingLeadId = card.dataset.id;
+          card.classList.add("dragging");
+        });
+        card.addEventListener("dragend", () => {
+          card.classList.remove("dragging");
+          state.draggingLeadId = null;
+          container.querySelectorAll(".column").forEach((c) => c.classList.remove("drag-over"));
+        });
+      });
+
+      container.querySelectorAll(".column").forEach((col) => {
+        col.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          col.classList.add("drag-over");
+        });
+        col.addEventListener("dragleave", () => col.classList.remove("drag-over"));
+        col.addEventListener("drop", async (e) => {
+          e.preventDefault();
+          col.classList.remove("drag-over");
+          const id = state.draggingLeadId;
+          const newStage = col.dataset.stage;
+          if (!id || !newStage) return;
+          const lead = state.leads.find((l) => l.id === id);
+          if (!lead || lead.status === newStage) return;
+          const prev = lead.status;
+          lead.status = newStage;
+          render();
+          const { error } = await sb.from("leads").update({ status: newStage }).eq("id", id);
+          if (error) {
+            lead.status = prev;
+            render();
+            showToast("Erro ao mover lead: " + error.message);
+          }
+        });
+      });
+    }
+
+    function renderTable() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      const stage = $("stageFilter").value;
+      const month = $("monthFilter").value;
+
+      const filtered = state.leads.filter((l) => {
+        if (stage && l.status !== stage) return false;
+        if (month && !(l.created_at || "").startsWith(month)) return false;
+        if (q) {
+          const hay = [l.nome, l.bairro, l.projeto, l.material, l.whatsapp].filter(Boolean).join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = $("tableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted); text-align:center; padding:28px;">Nenhum orçamento encontrado.</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map((l) => {
+          const overdue = isOverdue(l);
+          const waUrl = buildWaUrl(l.whatsapp, stageMessage(l));
+          const waCell = l.whatsapp
+            ? '<a class="wa-btn" href="' + esc(waUrl) + '" target="_blank" rel="noopener" data-wa="1" title="Abrir WhatsApp">' + WA_SVG + "</a>"
+            : "—";
+          return (
+            '<tr data-id="' + esc(l.id) + '">' +
+              "<td><strong>" + esc(l.nome) + "</strong></td>" +
+              "<td>" + esc(l.projeto) + "</td>" +
+              "<td>" + esc(l.bairro || "—") + "</td>" +
+              "<td>" + esc(stageLabel(l.status)) + "</td>" +
+              '<td class="' + (overdue ? "td-overdue" : "") + '">' + formatDateBR(l.next_step_date) + "</td>" +
+              "<td>" + (Number(l.valor || 0) > 0 ? brl(l.valor) : "—") + "</td>" +
+              "<td>" + waCell + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        tbody.querySelectorAll("tr[data-id]").forEach((tr) => {
+          tr.addEventListener("click", (e) => {
+            if (e.target.closest("[data-wa]")) return;
+            openDrawer(tr.dataset.id);
+          });
+        });
+      }
+
+      const pct = Number(state.activeClient?.commission_pct || 0);
+      const closedFiltered = filtered.filter((l) => l.status === "fechado");
+      const closedVal = closedFiltered.reduce((acc, l) => acc + Number(l.valor || 0), 0);
+      const commVal = closedVal * (pct / 100);
+      $("tableFooter").innerHTML =
+        "<span>" + filtered.length + " registros exibidos</span>" +
+        "<span>Fechado no filtro: <strong>" + brl(closedVal) + "</strong> · Comissão (" + pct + "%): <strong>" + brl(commVal) + "</strong></span>";
+    }
+
+    // Drawer
+    async function openDrawer(leadId) {
+      state.editingLeadId = leadId || null;
+      const lead = leadId ? state.leads.find((l) => l.id === leadId) : null;
+
+      $("drawerHeading").textContent = lead ? lead.nome : "Novo orçamento";
+      $("fNome").value = lead ? (lead.nome || "") : "";
+      $("fWhatsapp").value = lead ? (lead.whatsapp || "") : "";
+      $("fBairro").value = lead ? (lead.bairro || "") : "";
+      $("fProjeto").value = lead ? (lead.projeto || "") : "";
+      $("fMaterial").value = lead ? (lead.material || "") : "";
+      $("fValor").value = lead && Number(lead.valor) > 0 ? Number(lead.valor) : "";
+      $("fStatus").value = lead ? lead.status : "novo";
+      $("fNextStep").value = lead ? (lead.next_step || "") : "";
+      $("fNextStepDate").value = lead ? (lead.next_step_date || "") : "";
+      $("fObs").value = lead ? (lead.obs || "") : "";
+
+      $("deleteLeadBtn").hidden = !lead;
+      $("waSection").hidden = !lead;
+      $("notesSection").hidden = !lead;
+      $("drawerBackdrop").hidden = false;
+
+      if (lead) {
+        renderDrawerWa(lead);
+        await loadNotes(lead.id);
+      }
+    }
+
+    function renderDrawerWa(lead) {
+      const templates = [
+        { kind: "medicao", label: "Confirmar medição", rec: lead.status === "novo" || lead.status === "medicao" },
+        { kind: "orcamento", label: "Enviar / cobrar orçamento", rec: lead.status === "orcado" },
+        { kind: "instalacao", label: "Confirmar instalação", rec: lead.status === "fechado" }
+      ];
+      $("waTemplates").innerHTML = templates.map((t) => {
+        const href = buildWaUrl(lead.whatsapp, stageMessage(lead, t.kind));
+        return (
+          '<a class="wa-tpl-btn ' + (t.rec ? "recommended" : "") + '" href="' + esc(href) + '" target="_blank" rel="noopener">' +
+            "<span>" + t.label + "</span>" +
+            WA_SVG +
+          "</a>"
+        );
+      }).join("");
+    }
+
+    async function loadNotes(leadId) {
+      $("notesList").innerHTML = "";
+      const { data, error } = await sb
+        .from("lead_notes")
+        .select("id, body, created_at")
+        .eq("lead_id", leadId)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        showToast("Erro ao carregar notas: " + error.message);
+        return;
+      }
+      if (!data || data.length === 0) {
+        $("notesList").innerHTML = '<div style="font-size:12.5px; color:var(--muted);">Nenhuma nota registrada.</div>';
+        return;
+      }
+      $("notesList").innerHTML = data.map((n) => (
+        '<div class="note-item">' +
+          '<div class="note-date">' + formatDateTimeBR(n.created_at) + "</div>" +
+          "<div>" + esc(n.body) + "</div>" +
+        "</div>"
+      )).join("");
+    }
+
+    function closeDrawer() {
+      $("drawerBackdrop").hidden = true;
+      state.editingLeadId = null;
+    }
+
+    async function saveLead() {
+      const nome = $("fNome").value.trim();
+      const projeto = $("fProjeto").value.trim();
+      if (!nome || !projeto) {
+        showToast("Preencha Nome e Projeto.");
+        return;
+      }
+      const payload = {
+        nome,
+        whatsapp: $("fWhatsapp").value.trim() || null,
+        bairro: $("fBairro").value.trim() || null,
+        projeto,
+        material: $("fMaterial").value.trim() || null,
+        valor: Number($("fValor").value || 0),
+        status: $("fStatus").value,
+        next_step: $("fNextStep").value.trim() || null,
+        next_step_date: $("fNextStepDate").value || null,
+        obs: $("fObs").value.trim() || null
+      };
+
+      if (state.editingLeadId) {
+        const { error } = await sb.from("leads").update(payload).eq("id", state.editingLeadId);
+        if (error) {
+          showToast("Erro ao salvar: " + error.message);
+          return;
+        }
+        showToast("Orçamento atualizado.");
+      } else {
+        const { error } = await sb.from("leads").insert({
+          ...payload,
+          client_id: state.activeClient.id,
+          origem: "Manual"
+        });
+        if (error) {
+          showToast("Erro ao criar: " + error.message);
+          return;
+        }
+        showToast("Orçamento criado.");
+      }
+      closeDrawer();
+      await loadLeads();
+    }
+
+    async function deleteLead() {
+      if (!state.editingLeadId) return;
+      if (!confirm("Excluir este orçamento?")) return;
+      const { error } = await sb.from("leads").delete().eq("id", state.editingLeadId);
+      if (error) {
+        showToast("Erro ao excluir: " + error.message);
+        return;
+      }
+      showToast("Orçamento excluído.");
+      closeDrawer();
+      await loadLeads();
+    }
+
+    // Event bindings
+    let isSignUpMode = false;
+    $("toggleAuthMode").addEventListener("click", () => {
+      isSignUpMode = !isSignUpMode;
+      $("authError").hidden = true;
+      $("loginBtn").textContent = isSignUpMode ? "Criar conta" : "Entrar";
+      $("toggleAuthMode").textContent = isSignUpMode ? "Já tenho conta · Entrar" : "Primeiro acesso? Criar conta";
+    });
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("authError").hidden = true;
+      $("loginBtn").disabled = true;
+      const email = $("loginEmail").value.trim();
+      const password = $("loginPassword").value;
+
+      if (isSignUpMode) {
+        const { data, error } = await sb.auth.signUp({ email, password });
+        $("loginBtn").disabled = false;
+        if (error) {
+          $("authError").textContent = error.message;
+          $("authError").hidden = false;
+        } else if (!data.session) {
+          $("authError").textContent = "Conta criada — confirme o link enviado para o seu e-mail e depois faça login.";
+          $("authError").hidden = false;
+        }
+        return;
+      }
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      $("loginBtn").disabled = false;
+      if (error) {
+        $("authError").textContent = "E-mail ou senha inválidos.";
+        $("authError").hidden = false;
+      }
+    });
+
+    const handleSignOut = async () => {
+      await sb.auth.signOut();
+      state.clients = [];
+      state.activeClient = null;
+      state.leads = [];
+    };
+    $("signOutBtn").addEventListener("click", handleSignOut);
+    $("noClientSignOut").addEventListener("click", handleSignOut);
+
+    $("clientSelect").addEventListener("change", async (e) => {
+      state.activeClient = state.clients.find((c) => c.id === e.target.value) || state.clients[0];
+      $("commissionInput").value = Number(state.activeClient.commission_pct || 0);
+      await loadLeads();
+    });
+
+    $("tabKanban").addEventListener("click", () => {
+      state.view = "kanban";
+      $("tabKanban").classList.add("active");
+      $("tabKanban").setAttribute("aria-selected", "true");
+      $("tabTable").classList.remove("active");
+      $("tabTable").setAttribute("aria-selected", "false");
+      render();
+    });
+    $("tabTable").addEventListener("click", () => {
+      state.view = "table";
+      $("tabTable").classList.add("active");
+      $("tabTable").setAttribute("aria-selected", "true");
+      $("tabKanban").classList.remove("active");
+      $("tabKanban").setAttribute("aria-selected", "false");
+      render();
+    });
+
+    $("commissionInput").addEventListener("change", async (e) => {
+      if (!state.activeClient) return;
+      const pct = Math.max(0, Math.min(100, Number(e.target.value || 0)));
+      state.activeClient.commission_pct = pct;
+      render();
+      const { error } = await sb
+        .from("clients")
+        .update({ commission_pct: pct })
+        .eq("id", state.activeClient.id);
+      if (error) {
+        showToast("Erro ao salvar comissão: " + error.message);
+      } else {
+        showToast("Comissão atualizada.");
+      }
+    });
+
+    $("newLeadBtn").addEventListener("click", () => openDrawer(null));
+    $("drawerClose").addEventListener("click", closeDrawer);
+    $("cancelDrawerBtn").addEventListener("click", closeDrawer);
+    $("drawerBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("drawerBackdrop")) closeDrawer();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("drawerBackdrop").hidden) closeDrawer();
+    });
+
+    $("saveLeadBtn").addEventListener("click", saveLead);
+    $("deleteLeadBtn").addEventListener("click", deleteLead);
+
+    $("noteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = $("noteInput").value.trim();
+      if (!body || !state.editingLeadId || !state.activeClient) return;
+      const { error } = await sb.from("lead_notes").insert({
+        lead_id: state.editingLeadId,
+        client_id: state.activeClient.id,
+        author_id: state.session.user.id,
+        body
+      });
+      if (error) {
+        showToast("Erro ao salvar nota: " + error.message);
+        return;
+      }
+      $("noteInput").value = "";
+      await loadNotes(state.editingLeadId);
+    });
+
+    $("searchInput").addEventListener("input", renderTable);
+    $("stageFilter").addEventListener("change", renderTable);
+    $("monthFilter").addEventListener("change", renderTable);
+
+    // Boot
+    sb.auth.onAuthStateChange((_event, session) => {
+      initSession(session);
+    });
+    sb.auth.getSession().then(({ data }) => initSession(data.session));
+  </script>
+</body>
+</html>
